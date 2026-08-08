@@ -6,7 +6,7 @@ const Layout = () => {
   return (
     <div className="flex min-h-screen flex-col text-white">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 text-black">
         <Outlet />
       </main>
       <Footer />
