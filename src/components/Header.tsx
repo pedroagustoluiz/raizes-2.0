@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 const navLinks = [
   { to: "/", label: "Home" },
-  { to: "menu", label: "Cardápio" },
+  { to: "/#menu", label: "Cardápio" },
   { to: "loyalty", label: "Fidelidade" },
   { to: "account", label: "Conta" },
 ];
@@ -38,8 +38,14 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center justify-end gap-2">
-          <button type="button" aria-label="Carrinho" className={iconButtonClass}>
-            <ShoppingCart className="w-8 h-8" />
+          <button
+            type="button"
+            aria-label="Carrinho"
+            className={iconButtonClass}
+          >
+            <Link to="/cart">
+              <ShoppingCart className="w-8 h-8" />
+            </Link>
           </button>
           <button
             type="button"
@@ -48,7 +54,11 @@ const Header = () => {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            {menuOpen ? <X className="w-8 h-8" /> : <Menu className="w-8 h-8" />}
+            {menuOpen ? (
+              <X className="w-8 h-8" />
+            ) : (
+              <Menu className="w-8 h-8" />
+            )}
           </button>
         </div>
       </div>
@@ -56,7 +66,12 @@ const Header = () => {
       {menuOpen && (
         <nav className="flex flex-col gap-1 border-t border-orange-400/40 px-4 py-4 md:hidden">
           {navLinks.map(({ to, label }) => (
-            <Link key={to} to={to} className={mobileNavLinkClass} onClick={closeMenu}>
+            <Link
+              key={to}
+              to={to}
+              className={mobileNavLinkClass}
+              onClick={closeMenu}
+            >
               {label}
             </Link>
           ))}

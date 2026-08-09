@@ -10,7 +10,7 @@ const UnidadeSelectorSection = () => {
     unidades.find((unidade) => unidade.id === unidadeSelecionada) ?? unidades[0];
 
   return (
-    <div className="m-5 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-orange-500 bg-amber-100 p-7">
+    <div id="menu" className="m-5 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-orange-500 bg-amber-100 p-7">
       <h2 className="text-2xl font-bold text-orange-500">
         Escolha sua unidade
       </h2>
