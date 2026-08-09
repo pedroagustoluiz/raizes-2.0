@@ -9,21 +9,21 @@ type CardProps = {
 
 const Card = ({ image, title, description, price }: CardProps) => {
   return (
-    <div className="shadow-2xl shadow-black rounded-xl overflow-hidden">
-      <div className="aspect-[4/3] w-full overflow-hidden">
+    <div className="mx-auto w-full max-w-none overflow-hidden rounded-xl shadow-2xl shadow-black md:max-w-[280px] lg:max-w-[300px]">
+      <div className="aspect-[4/3] w-full overflow-hidden md:aspect-[16/10]">
         <img
           src={image}
-          alt="imagem do produto"
+          alt={title}
           className="h-full w-full object-cover"
         />
       </div>
-      <div className="bg-white p-5 flex flex-col gap-3 ">
-        <h1 className="text-lg font-bold">{title}</h1>
-        <p className="text-sm text-orange-500">{description}</p>
-        <p className="text-lg font-bold text-orange-500">{price}</p>
+      <div className="flex flex-col gap-3 bg-white p-5 md:gap-2 md:p-4">
+        <h3 className="text-lg font-bold md:text-base">{title}</h3>
+        <p className="text-sm text-orange-500 md:line-clamp-2">{description}</p>
+        <p className="text-lg font-bold text-orange-500 md:text-base">{price}</p>
         <Button
           text="Adicionar ao carrinho"
-          className="bg-orange-500 text-white hover:bg-orange-800"
+          className="bg-orange-500 text-white hover:bg-orange-800 md:py-1.5 md:text-sm"
         />
       </div>
     </div>

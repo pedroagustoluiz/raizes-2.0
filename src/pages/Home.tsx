@@ -89,7 +89,7 @@ const Home = () => {
           Raízes Ofertas - Promocões da Semana.
         </h2>
         <hr />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <Card
             image="https://i.panelinha.com.br/i1/bk-8335-cp-2019-01-03-11389.webp"
             title="Carne de Sol"

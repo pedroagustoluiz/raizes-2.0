@@ -53,7 +53,7 @@ const UnidadeSelectorSection = () => {
       </h3>
       <hr className="w-full border-orange-500" />
 
-      <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {unidadeAtual.cardapio.map((produto) => (
           <Card
             key={produto.id}
