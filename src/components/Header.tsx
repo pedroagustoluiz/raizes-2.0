@@ -6,8 +6,8 @@ import { Link } from "react-router-dom";
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/#menu", label: "Cardápio" },
-  { to: "loyalty", label: "Fidelidade" },
-  { to: "account", label: "Conta" },
+  { to: "/loyalty", label: "Fidelidade" },
+  { to: "/login", label: "Conta" },
 ];
 
 const navLinkClass =
