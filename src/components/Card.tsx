@@ -5,9 +5,10 @@ type CardProps = {
   title: string;
   description: string;
   price: string;
+  onAddToCart?: () => void;
 };
 
-const Card = ({ image, title, description, price }: CardProps) => {
+const Card = ({ image, title, description, price, onAddToCart }: CardProps) => {
   return (
     <div className="mx-auto w-full max-w-none overflow-hidden rounded-xl shadow-2xl shadow-black md:max-w-[280px] lg:max-w-[300px]">
       <div className="aspect-[4/3] w-full overflow-hidden md:aspect-[16/10]">
@@ -24,6 +25,7 @@ const Card = ({ image, title, description, price }: CardProps) => {
         <Button
           text="Adicionar ao carrinho"
           className="bg-orange-500 text-white hover:bg-orange-800 md:py-1.5 md:text-sm"
+          onClick={onAddToCart}
         />
       </div>
     </div>

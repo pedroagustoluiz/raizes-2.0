@@ -4,9 +4,9 @@ import { Clock, MapPin, Phone } from "lucide-react";
 
 const navLinks = [
   { to: "/", label: "Home" },
-  { to: "/cardapio", label: "Cardápio" },
-  { to: "/pedidos", label: "Meus Pedidos" },
-  { to: "/unidades", label: "Unidades" },
+  { to: "/#menu", label: "Cardápio" },
+  { to: "/status", label: "Meus Pedidos" },
+  { to: "/#unidades", label: "Unidades" },
 ];
 
 const footerLinkClass =

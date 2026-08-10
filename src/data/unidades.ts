@@ -214,6 +214,42 @@ const montarCardapio = (
     description: description ?? buscarProduto(id).description,
   }));
 
+export type ProdutoOferta = Produto & {
+  category: string;
+};
+
+const categoriasPorProduto: Record<string, string> = {
+  cocada: "Doces",
+  "bolo-de-rolo": "Doces",
+  cartola: "Doces",
+  "pudim-de-leite": "Doces",
+  mungunza: "Doces",
+  "arroz-doce": "Doces",
+  "suco-de-caju": "Bebidas",
+  "caipirinha-de-caju": "Bebidas",
+};
+
+const ofertasSemana: Array<{ id: string; price: string }> = [
+  { id: "carne-de-sol", price: "R$ 39,90" },
+  { id: "acaraje", price: "R$ 14,00" },
+  { id: "baiao-de-dois", price: "R$ 26,90" },
+  { id: "cuscuz-nordestino", price: "R$ 12,00" },
+  { id: "tapioca", price: "R$ 18,00" },
+  { id: "cocada", price: "R$ 6,00" },
+];
+
+export const obterCategoriaProduto = (id: string) =>
+  categoriasPorProduto[id] ?? "Comidas Típicas";
+
+export const produtosOfertas: ProdutoOferta[] = ofertasSemana.map(
+  ({ id, price }) => ({
+    ...buscarProduto(id),
+    price,
+    category: obterCategoriaProduto(id),
+  }),
+);
+
+
 export const unidades: Unidade[] = [
   {
     id: "centro-sp",
@@ -253,6 +289,7 @@ export const unidades: Unidade[] = [
       { id: "acaraje", price: "R$ 16,00" },
       { id: "tapioca", price: "R$ 20,00" },
       { id: "baiao-de-dois", price: "R$ 30,00" },
+      { id: "cuscuz-nordestino", price: "R$ 14,00" },
       { id: "bolo-de-rolo", price: "R$ 8,00" },
       { id: "cartola" },
       { id: "cocada" },
@@ -280,6 +317,7 @@ export const unidades: Unidade[] = [
         price: "R$ 15,00",
         description: "Estilo cearense, crocante por fora",
       },
+      { id: "tapioca", price: "R$ 19,00" },
       { id: "macaxeira-frita", price: "R$ 14,00" },
       { id: "queijo-coalho", price: "R$ 16,00" },
       { id: "arroz-de-coco" },
@@ -292,3 +330,17 @@ export const unidades: Unidade[] = [
     ]),
   },
 ];
+
+const UNIDADE_STORAGE_KEY = "raizes-unidade-selecionada";
+
+export const obterUnidadeSelecionada = (): string => {
+  const salva = sessionStorage.getItem(UNIDADE_STORAGE_KEY);
+  if (salva && unidades.some((unidade) => unidade.id === salva)) {
+    return salva;
+  }
+  return unidades[0].id;
+};
+
+export const salvarUnidadeSelecionada = (id: string) => {
+  sessionStorage.setItem(UNIDADE_STORAGE_KEY, id);
+};

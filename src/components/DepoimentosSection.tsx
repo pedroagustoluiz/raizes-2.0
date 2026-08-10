@@ -69,14 +69,25 @@ const DepoimentosSection = ({ depoimentos }: DepoimentosSectionProps) => {
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:hidden">
-          <div
+          <button
+            type="button"
             className="absolute inset-0"
             onClick={() => setModalOpen(false)}
-            aria-hidden="true"
+            aria-label="Fechar depoimentos"
           />
-          <div className="relative z-10 flex w-full max-h-[85vh] flex-col gap-4 rounded-t-2xl bg-amber-100 p-6">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="depoimentos-modal-titulo"
+            className="relative z-10 flex w-full max-h-[85vh] flex-col gap-4 rounded-t-2xl bg-amber-100 p-6"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-orange-500">Depoimentos</h3>
+              <h3
+                id="depoimentos-modal-titulo"
+                className="text-lg font-bold text-orange-500"
+              >
+                Depoimentos
+              </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}

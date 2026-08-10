@@ -1,5 +1,7 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../components/Button";
+import { fazerLogin } from "../data/usuario";
 
 const inputClass =
   "w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500";
@@ -7,6 +9,28 @@ const inputClass =
 const labelClass = "mb-1.5 block text-sm font-semibold text-orange-800";
 
 const Login = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get("redirect") ?? "/";
+
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    setErro("");
+
+    const resultado = fazerLogin(email, senha);
+
+    if (!resultado.ok) {
+      setErro(resultado.erro);
+      return;
+    }
+
+    navigate(redirect);
+  };
+
   return (
     <div className="m-5 overflow-hidden rounded-xl border-2 border-orange-500 bg-white shadow-2xl shadow-black">
       <div className="grid min-h-160 grid-cols-1 lg:grid-cols-2">
@@ -23,10 +47,13 @@ const Login = () => {
             Entrar agora
           </h1>
 
-          <form
-            className="flex flex-col gap-5"
-            onSubmit={(event) => event.preventDefault()}
-          >
+          {redirect === "/cart" && (
+            <p className="mb-5 rounded-lg bg-orange-50 px-4 py-3 text-sm text-orange-700">
+              Faça login para finalizar o pedido.
+            </p>
+          )}
+
+          <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="email" className={labelClass}>
                 E-mail
@@ -37,6 +64,9 @@ const Login = () => {
                 autoComplete="email"
                 placeholder="Digite seu e-mail"
                 className={inputClass}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </div>
 
@@ -50,24 +80,20 @@ const Login = () => {
                 autoComplete="current-password"
                 placeholder="Digite sua senha"
                 className={inputClass}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                required
               />
             </div>
 
-            <label className="flex cursor-pointer items-start gap-2 text-sm text-gray-700">
-              <input
-                type="checkbox"
-                className="mt-0.5 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
-              />
-              <span>
-                Concordo com os{" "}
-                <Link
-                  to="#"
-                  className="text-orange-600 underline hover:text-orange-800"
-                >
-                  termos e política
-                </Link>
-              </span>
-            </label>
+            {erro && (
+              <p
+                role="alert"
+                className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {erro}
+              </p>
+            )}
 
             <Button
               text="Entrar"
@@ -79,8 +105,8 @@ const Login = () => {
           <p className="mt-8 text-center text-sm text-gray-700">
             Não tem uma conta?{" "}
             <Link
-              to="/register"
-              className="font-medium text-blue-600 hover:underline"
+              to={`/register${redirect !== "/" ? `?redirect=${encodeURIComponent(redirect)}` : ""}`}
+              className="font-medium text-orange-600 hover:underline"
             >
               Cadastre-se
             </Link>

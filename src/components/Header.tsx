@@ -1,13 +1,14 @@
-import { Menu, ShoppingCart, X } from "lucide-react";
+import { Bell, Menu, ShoppingCart, X } from "lucide-react";
 import { useState } from "react";
 import logo from "/mainLogo.png";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { obterPedidoAtivo } from "../data/pedidoAtivo";
+import { obterUsuarioLogado } from "../data/usuario";
 
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/#menu", label: "Cardápio" },
   { to: "/loyalty", label: "Fidelidade" },
-  { to: "/account", label: "Conta" },
 ];
 
 const navLinkClass =
@@ -21,13 +22,25 @@ const iconButtonClass =
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const temPedidoAtivo = !!obterPedidoAtivo() && pathname !== "/status";
+  const usuario = obterUsuarioLogado();
+  const contaLink = usuario
+    ? { to: "/account", label: "Conta" }
+    : { to: "/login", label: "Entrar" };
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className="relative bg-linear-to-l from-orange-500 to-orange-800 text-white">
       <div className="grid grid-cols-[auto_1fr_auto] items-center px-4 md:grid-cols-3">
-        <img src={logo} alt="" className="w-20 h-20" />
+        <Link to="/" aria-label="Raízes do Nordeste - Início">
+          <img
+            src={logo}
+            alt="Raízes do Nordeste"
+            className="h-20 w-20"
+          />
+        </Link>
 
         <nav className="hidden items-center justify-center gap-2 md:flex">
           {navLinks.map(({ to, label }) => (
@@ -35,18 +48,25 @@ const Header = () => {
               {label}
             </Link>
           ))}
+          <Link to={contaLink.to} className={navLinkClass}>
+            {contaLink.label}
+          </Link>
         </nav>
 
         <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
-            aria-label="Carrinho"
-            className={iconButtonClass}
-          >
-            <Link to="/cart">
-              <ShoppingCart className="w-8 h-8" />
+          {temPedidoAtivo && (
+            <Link
+              to="/status"
+              state={{ acompanhar: true }}
+              aria-label="Acompanhar pedido"
+              className={iconButtonClass}
+            >
+              <Bell className="h-8 w-8" />
             </Link>
-          </button>
+          )}
+          <Link to="/cart" aria-label="Carrinho" className={iconButtonClass}>
+            <ShoppingCart className="h-8 w-8" />
+          </Link>
           <button
             type="button"
             className={`md:hidden ${iconButtonClass}`}
@@ -55,9 +75,9 @@ const Header = () => {
             onClick={() => setMenuOpen((open) => !open)}
           >
             {menuOpen ? (
-              <X className="w-8 h-8" />
+              <X className="h-8 w-8" />
             ) : (
-              <Menu className="w-8 h-8" />
+              <Menu className="h-8 w-8" />
             )}
           </button>
         </div>
@@ -75,6 +95,13 @@ const Header = () => {
               {label}
             </Link>
           ))}
+          <Link
+            to={contaLink.to}
+            className={mobileNavLinkClass}
+            onClick={closeMenu}
+          >
+            {contaLink.label}
+          </Link>
         </nav>
       )}
     </header>

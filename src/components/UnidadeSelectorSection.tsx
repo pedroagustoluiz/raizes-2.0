@@ -1,10 +1,21 @@
 import { useState } from "react";
 import { MapPin } from "lucide-react";
 import Card from "./Card";
-import { unidades } from "../data/unidades";
+import { unidades, salvarUnidadeSelecionada, obterUnidadeSelecionada, type Produto } from "../data/unidades";
 
-const UnidadeSelectorSection = () => {
-  const [unidadeSelecionada, setUnidadeSelecionada] = useState(unidades[0].id);
+type UnidadeSelectorSectionProps = {
+  onAddToCart?: (produto: Produto) => void;
+};
+
+const UnidadeSelectorSection = ({ onAddToCart }: UnidadeSelectorSectionProps) => {
+  const [unidadeSelecionada, setUnidadeSelecionada] = useState(
+    () => obterUnidadeSelecionada(),
+  );
+
+  const selecionarUnidade = (id: string) => {
+    setUnidadeSelecionada(id);
+    salvarUnidadeSelecionada(id);
+  };
 
   const unidadeAtual =
     unidades.find((unidade) => unidade.id === unidadeSelecionada) ?? unidades[0];
@@ -19,7 +30,7 @@ const UnidadeSelectorSection = () => {
       </p>
       <hr className="w-full border-orange-500" />
 
-      <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-3">
+      <div id="unidades" className="grid w-full grid-cols-1 gap-3 md:grid-cols-3">
         {unidades.map((unidade) => {
           const selecionada = unidade.id === unidadeSelecionada;
 
@@ -27,7 +38,8 @@ const UnidadeSelectorSection = () => {
             <button
               key={unidade.id}
               type="button"
-              onClick={() => setUnidadeSelecionada(unidade.id)}
+              aria-pressed={selecionada}
+              onClick={() => selecionarUnidade(unidade.id)}
               className={`flex flex-col items-start gap-2 rounded-xl p-4 text-left transition-all duration-300 ${
                 selecionada
                   ? "bg-orange-500 text-white shadow-2xl shadow-black"
@@ -61,6 +73,7 @@ const UnidadeSelectorSection = () => {
             title={produto.title}
             description={produto.description}
             price={produto.price}
+            onAddToCart={onAddToCart ? () => onAddToCart(produto) : undefined}
           />
         ))}
       </div>

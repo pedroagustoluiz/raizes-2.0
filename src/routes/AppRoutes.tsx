@@ -7,6 +7,7 @@ import Loyalty from "../pages/Loyalty";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Account from "../pages/Account";
+import Status from "../pages/Status";
 
 const AppRoutes = () => {
   return (
@@ -18,6 +19,7 @@ const AppRoutes = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/status" element={<Status />} />
       </Route>
     </Routes>
   );

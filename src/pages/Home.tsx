@@ -1,8 +1,15 @@
-import { ChefHat, Leaf, MapPin, Truck } from "lucide-react";
+import { CheckCircle2, ChefHat, Leaf, MapPin, Truck } from "lucide-react";
+import { useRef, useState } from "react";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import DepoimentosSection from "../components/DepoimentosSection";
 import UnidadeSelectorSection from "../components/UnidadeSelectorSection";
+import { adicionarAoCarrinho, parsePreco } from "../data/carrinho";
+import {
+  obterCategoriaProduto,
+  produtosOfertas,
+  type Produto,
+} from "../data/unidades";
 
 const diferenciais = [
   {
@@ -53,10 +60,45 @@ const depoimentos = [
 ];
 
 const Home = () => {
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimeoutRef = useRef<number | null>(null);
+
+  const mostrarToast = () => {
+    setToastVisible(true);
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    toastTimeoutRef.current = window.setTimeout(
+      () => setToastVisible(false),
+      2500,
+    );
+  };
+
+  const handleAddToCart = (produto: Produto) => {
+    adicionarAoCarrinho({
+      id: produto.id,
+      image: produto.image,
+      title: produto.title,
+      category: obterCategoriaProduto(produto.id),
+      unitPrice: parsePreco(produto.price),
+    });
+
+    mostrarToast();
+  };
+
   return (
     <div>
+      {toastVisible && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-green-600 px-5 py-3 text-sm font-bold text-white shadow-lg transition-opacity duration-300"
+        >
+          <CheckCircle2 className="h-5 w-5 shrink-0" />
+          Pedido adicionado ao carrinho!
+        </div>
+      )}
+
       <div className="m-5 p-7 flex flex-col items-center justify-center gap-3 bg-linear-to-l from-orange-500 to-orange-800 text-white rounded-xl">
-        <h1 className="text-2xl font-bold">Bem vindo ao Raízes do Nordeste</h1>
+        <h1 className="text-2xl font-bold">Bem-vindo ao Raízes do Nordeste</h1>
         <p className="font-bold text-shadow-black">
           Produtos típicos direto do coração do Nordeste
         </p>
@@ -64,6 +106,9 @@ const Home = () => {
         <Button
           text="Ver produtos ➔"
           className="bg-white text-orange-500 hover:bg-orange-500 hover:text-white"
+          onClick={() =>
+            document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" })
+          }
         />
       </div>
       <div className="m-5 p-7 flex flex-col items-center justify-center gap-3 bg-amber-100 rounded-xl border-2 border-orange-500">
@@ -86,49 +131,23 @@ const Home = () => {
       </div>
       <div className="m-5 p-7 flex flex-col items-center justify-center gap-3 bg-amber-100 rounded-xl border-2 border-orange-500">
         <h2 className="text-2xl text-orange-500 font-bold">
-          Raízes Ofertas - Promocões da Semana.
+          Raízes Ofertas - Promoções da Semana.
         </h2>
         <hr />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <Card
-            image="https://i.panelinha.com.br/i1/bk-8335-cp-2019-01-03-11389.webp"
-            title="Carne de Sol"
-            description="Descrição do produto"
-            price="R$ 100,00"
-          />
-          <Card
-            image="https://espaconatelie.com.br/wp-content/uploads/2025/02/receita-do-acaraje.jpg"
-            title="Acarajé"
-            description="Descrição do produto"
-            price="R$ 100,00"
-          />
-          <Card
-            image="https://www.estadao.com.br/resizer/v2/DS6BKZ55RJCBJMZ73ZXTNYYZSI.jpeg?quality=80&auth=b71b6cc749a93323e6ef03548fb88e1810d1b4f1783cd7f433891ef07503eb8d&width=720&height=410&smart=true"
-            title="Baião de Dois"
-            description="Descrição do produto"
-            price="R$ 100,00"
-          />
-          <Card
-            title="Cuscuz nordestino"
-            image="https://irp.cdn-website.com/33406c6e/dms3rep/multi/opt/cuscuz-nordestino-640w.jpg"
-            description="Descrição do produto"
-            price="R$ 100,00"
-          />
-          <Card
-            title="Tapioca"
-            image="https://saintclairebakery.com.br/wp-content/uploads/2023/08/tapioca-2472281_1280-min.jpg"
-            description="Descrição do produto"
-            price="R$ 100,00"
-          />
-          <Card
-            title="Cocada"
-            image="https://www.nacozinhadahelo.com.br/wp-content/uploads/2025/06/cocada-branca-acucarada.jpg"
-            description="Descrição do produto"
-            price="R$ 100,00"
-          />
+          {produtosOfertas.map((produto) => (
+            <Card
+              key={produto.id}
+              image={produto.image}
+              title={produto.title}
+              description={produto.description}
+              price={produto.price}
+              onAddToCart={() => handleAddToCart(produto)}
+            />
+          ))}
         </div>
       </div>
-      <UnidadeSelectorSection />
+      <UnidadeSelectorSection onAddToCart={handleAddToCart} />
       <DepoimentosSection depoimentos={depoimentos} />
     </div>
   );
