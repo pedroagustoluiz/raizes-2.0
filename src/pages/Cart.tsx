@@ -80,10 +80,18 @@ const inputReadonlyClass = `${inputClass} cursor-default bg-amber-50 text-orange
 const qrCodePixSimulado =
   "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PIX-SIMULACAO-RAIZES-DO-NORDESTE";
 
-const CUPONS: Record<string, number> = {
+const CUPONS = {
   NORDESTE10: 0.05,
   ANIVERSARIO15: 0.15,
-};
+} as const;
+
+type CodigoCupom = keyof typeof CUPONS;
+
+const isCodigoCupom = (codigo: string): codigo is CodigoCupom =>
+  codigo in CUPONS;
+
+const obterDescontoCupom = (codigo: string): number =>
+  isCodigoCupom(codigo) ? CUPONS[codigo] : 0;
 
 const FORMA_PAGAMENTO_LABEL: Record<MetodoPagamento, string> = {
   pix: "PIX",
@@ -202,8 +210,7 @@ const Cart = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const cupomInicial = searchParams.get("cupom")?.trim().toUpperCase() ?? "";
-  const cupomValidoInicial =
-    cupomInicial in CUPONS ? cupomInicial : "";
+  const cupomValidoInicial = isCodigoCupom(cupomInicial) ? cupomInicial : "";
 
   const usuario = obterUsuarioLogado();
   const [items, setItems] = useState<CarrinhoItem[]>(() => obterCarrinho() ?? []);
@@ -215,8 +222,8 @@ const Cart = () => {
   const [cupomInvalido, setCupomInvalido] = useState(false);
   const [cupomAplicado, setCupomAplicado] = useState(!!cupomValidoInicial);
   const [cupomCodigoAplicado, setCupomCodigoAplicado] = useState(cupomValidoInicial);
-  const [descontoCupomPercentual, setDescontoCupomPercentual] = useState(
-    cupomValidoInicial ? CUPONS[cupomValidoInicial] : 0,
+  const [descontoCupomPercentual, setDescontoCupomPercentual] = useState(() =>
+    obterDescontoCupom(cupomValidoInicial),
   );
   const [metodoPagamento, setMetodoPagamento] =
     useState<MetodoPagamento>("cartao");
@@ -296,7 +303,7 @@ const Cart = () => {
 
   const aplicarCupom = () => {
     const codigo = cupom.trim().toUpperCase();
-    const percentual = CUPONS[codigo];
+    const percentual = obterDescontoCupom(codigo);
 
     if (!percentual) {
       setCupomInvalido(true);
@@ -534,11 +541,9 @@ const Cart = () => {
           )}
 
           {items.length > 0 && metodoPagamento === "pix" && usuario && (
-            <SecaoPagamentoPix
-              total={total}
-              usuario={usuario}
-              className="hidden lg:block"
-            />
+            <div ref={pixMobileRef}>
+              <SecaoPagamentoPix total={total} usuario={usuario} />
+            </div>
           )}
 
           {items.length > 0 && metodoPagamento === "cartao" && (
@@ -856,12 +861,6 @@ const Cart = () => {
                 "Aceitamos as principais bandeiras de crédito."}
             </p>
           </div>
-
-          {items.length > 0 && metodoPagamento === "pix" && usuario && (
-            <div ref={pixMobileRef} className="mt-4 lg:hidden">
-              <SecaoPagamentoPix total={total} usuario={usuario} />
-            </div>
-          )}
 
           {items.length > 0 && !usuario && (
             <div className="mt-5 rounded-lg border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-700">
