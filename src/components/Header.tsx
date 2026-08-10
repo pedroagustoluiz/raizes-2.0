@@ -7,7 +7,7 @@ const navLinks = [
   { to: "/", label: "Home" },
   { to: "/#menu", label: "Cardápio" },
   { to: "/loyalty", label: "Fidelidade" },
-  { to: "/login", label: "Conta" },
+  { to: "/account", label: "Conta" },
 ];
 
 const navLinkClass =

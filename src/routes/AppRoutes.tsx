@@ -5,6 +5,8 @@ import Layout from "../layouts/Layout";
 import Cart from "../pages/Cart";
 import Loyalty from "../pages/Loyalty";
 import Login from "../pages/Login";
+import Register from "../pages/Register";
+import Account from "../pages/Account";
 
 const AppRoutes = () => {
   return (
@@ -14,6 +16,8 @@ const AppRoutes = () => {
         <Route path="/cart" element={<Cart />} />
         <Route path="/loyalty" element={<Loyalty />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/account" element={<Account />} />
       </Route>
     </Routes>
   );

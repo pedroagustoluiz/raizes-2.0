@@ -79,7 +79,7 @@ const Login = () => {
           <p className="mt-8 text-center text-sm text-gray-700">
             Não tem uma conta?{" "}
             <Link
-              to="#"
+              to="/register"
               className="font-medium text-blue-600 hover:underline"
             >
               Cadastre-se
