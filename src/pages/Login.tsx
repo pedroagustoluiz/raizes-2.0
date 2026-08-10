@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../components/Button";
-import { fazerLogin } from "../data/usuario";
+import { loginUser } from "../data/user";
 
 const inputClass =
   "w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500";
@@ -14,17 +14,17 @@ const Login = () => {
   const redirect = searchParams.get("redirect") ?? "/";
 
   const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [erro, setErro] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    setErro("");
+    setError("");
 
-    const resultado = fazerLogin(email, senha);
+    const result = loginUser(email, password);
 
-    if (!resultado.ok) {
-      setErro(resultado.erro);
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 
@@ -80,18 +80,18 @@ const Login = () => {
                 autoComplete="current-password"
                 placeholder="Digite sua senha"
                 className={inputClass}
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </div>
 
-            {erro && (
+            {error && (
               <p
                 role="alert"
                 className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
               >
-                {erro}
+                {error}
               </p>
             )}
 

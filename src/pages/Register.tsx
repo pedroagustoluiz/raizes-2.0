@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../components/Button";
-import { cadastrarUsuario } from "../data/usuario";
+import { registerUser } from "../data/user";
 
 const inputClass =
   "w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500";
@@ -13,26 +13,26 @@ const Register = () => {
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get("redirect") ?? "/";
 
-  const [nome, setNome] = useState("");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [dataNascimento, setDataNascimento] = useState("");
-  const [erro, setErro] = useState("");
-  const [politicaAberta, setPoliticaAberta] = useState(false);
+  const [password, setPassword] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [error, setError] = useState("");
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    setErro("");
+    setError("");
 
-    const resultado = cadastrarUsuario({
-      nome: nome.trim(),
+    const result = registerUser({
+      name: name.trim(),
       email: email.trim(),
-      senha,
-      dataNascimento,
+      password,
+      birthDate,
     });
 
-    if (!resultado.ok) {
-      setErro(resultado.erro);
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 
@@ -72,8 +72,8 @@ const Register = () => {
                 autoComplete="name"
                 placeholder="Digite seu nome"
                 className={inputClass}
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 required
               />
             </div>
@@ -104,8 +104,8 @@ const Register = () => {
                 autoComplete="new-password"
                 placeholder="Digite sua senha"
                 className={inputClass}
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={4}
               />
@@ -120,8 +120,8 @@ const Register = () => {
                 type="date"
                 autoComplete="bday"
                 className={inputClass}
-                value={dataNascimento}
-                onChange={(e) => setDataNascimento(e.target.value)}
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
                 required
               />
             </div>
@@ -136,7 +136,7 @@ const Register = () => {
                 Autorizo o tratamento dos meus dados pessoais conforme a{" "}
                 <button
                   type="button"
-                  onClick={() => setPoliticaAberta(true)}
+                  onClick={() => setPrivacyOpen(true)}
                   className="text-orange-600 underline hover:text-orange-800"
                 >
                   Lei Geral de Proteção de Dados (LGPD)
@@ -145,12 +145,12 @@ const Register = () => {
               </span>
             </label>
 
-            {erro && (
+            {error && (
               <p
                 role="alert"
                 className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
               >
-                {erro}
+                {error}
               </p>
             )}
 
@@ -183,12 +183,12 @@ const Register = () => {
         </div>
       </div>
 
-      {politicaAberta && (
+      {privacyOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <button
             type="button"
             className="absolute inset-0"
-            onClick={() => setPoliticaAberta(false)}
+            onClick={() => setPrivacyOpen(false)}
             aria-label="Fechar política de privacidade"
           />
           <div
@@ -221,7 +221,7 @@ const Register = () => {
             </div>
             <button
               type="button"
-              onClick={() => setPoliticaAberta(false)}
+              onClick={() => setPrivacyOpen(false)}
               className="mt-6 w-full rounded-md bg-orange-500 px-4 py-2 font-bold text-white transition-colors hover:bg-orange-800"
             >
               Fechar

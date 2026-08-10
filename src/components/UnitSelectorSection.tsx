@@ -1,24 +1,22 @@
 import { useState } from "react";
 import { MapPin } from "lucide-react";
 import Card from "./Card";
-import { unidades, salvarUnidadeSelecionada, obterUnidadeSelecionada, type Produto } from "../data/unidades";
+import { units, saveSelectedUnit, getSelectedUnit, type Product } from "../data/units";
 
-type UnidadeSelectorSectionProps = {
-  onAddToCart?: (produto: Produto) => void;
+type UnitSelectorSectionProps = {
+  onAddToCart?: (product: Product) => void;
 };
 
-const UnidadeSelectorSection = ({ onAddToCart }: UnidadeSelectorSectionProps) => {
-  const [unidadeSelecionada, setUnidadeSelecionada] = useState(
-    () => obterUnidadeSelecionada(),
-  );
+const UnitSelectorSection = ({ onAddToCart }: UnitSelectorSectionProps) => {
+  const [selectedUnitId, setSelectedUnitId] = useState(() => getSelectedUnit());
 
-  const selecionarUnidade = (id: string) => {
-    setUnidadeSelecionada(id);
-    salvarUnidadeSelecionada(id);
+  const selectUnit = (id: string) => {
+    setSelectedUnitId(id);
+    saveSelectedUnit(id);
   };
 
-  const unidadeAtual =
-    unidades.find((unidade) => unidade.id === unidadeSelecionada) ?? unidades[0];
+  const currentUnit =
+    units.find((unit) => unit.id === selectedUnitId) ?? units[0];
 
   return (
     <div id="menu" className="m-5 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-orange-500 bg-amber-100 p-7">
@@ -31,29 +29,29 @@ const UnidadeSelectorSection = ({ onAddToCart }: UnidadeSelectorSectionProps) =>
       <hr className="w-full border-orange-500" />
 
       <div id="unidades" className="grid w-full grid-cols-1 gap-3 md:grid-cols-3">
-        {unidades.map((unidade) => {
-          const selecionada = unidade.id === unidadeSelecionada;
+        {units.map((unit) => {
+          const isSelected = unit.id === selectedUnitId;
 
           return (
             <button
-              key={unidade.id}
+              key={unit.id}
               type="button"
-              aria-pressed={selecionada}
-              onClick={() => selecionarUnidade(unidade.id)}
+              aria-pressed={isSelected}
+              onClick={() => selectUnit(unit.id)}
               className={`flex flex-col items-start gap-2 rounded-xl p-4 text-left transition-all duration-300 ${
-                selecionada
+                isSelected
                   ? "bg-orange-500 text-white shadow-2xl shadow-black"
                   : "bg-white text-orange-500 shadow-md hover:bg-orange-50"
               }`}
             >
               <div className="flex items-center gap-2">
                 <MapPin className="h-5 w-5 shrink-0" />
-                <span className="font-bold">{unidade.nome}</span>
+                <span className="font-bold">{unit.name}</span>
               </div>
               <span
-                className={`text-sm ${selecionada ? "text-orange-100" : "text-orange-400"}`}
+                className={`text-sm ${isSelected ? "text-orange-100" : "text-orange-400"}`}
               >
-                {unidade.endereco}
+                {unit.address}
               </span>
             </button>
           );
@@ -61,19 +59,19 @@ const UnidadeSelectorSection = ({ onAddToCart }: UnidadeSelectorSectionProps) =>
       </div>
 
       <h3 className="mt-4 text-xl font-bold text-orange-500">
-        Cardápio — {unidadeAtual.nome}
+        Cardápio — {currentUnit.name}
       </h3>
       <hr className="w-full border-orange-500" />
 
       <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {unidadeAtual.cardapio.map((produto) => (
+        {currentUnit.menu.map((product) => (
           <Card
-            key={produto.id}
-            image={produto.image}
-            title={produto.title}
-            description={produto.description}
-            price={produto.price}
-            onAddToCart={onAddToCart ? () => onAddToCart(produto) : undefined}
+            key={product.id}
+            image={product.image}
+            title={product.title}
+            description={product.description}
+            price={product.price}
+            onAddToCart={onAddToCart ? () => onAddToCart(product) : undefined}
           />
         ))}
       </div>
@@ -81,4 +79,4 @@ const UnidadeSelectorSection = ({ onAddToCart }: UnidadeSelectorSectionProps) =>
   );
 };
 
-export default UnidadeSelectorSection;
+export default UnitSelectorSection;

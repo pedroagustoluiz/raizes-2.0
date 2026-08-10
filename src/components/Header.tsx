@@ -2,8 +2,8 @@ import { Bell, Menu, ShoppingCart, X } from "lucide-react";
 import { useState } from "react";
 import logo from "/mainLogo.png";
 import { Link, useLocation } from "react-router-dom";
-import { obterPedidoAtivo } from "../data/pedidoAtivo";
-import { obterUsuarioLogado } from "../data/usuario";
+import { getActiveOrder } from "../data/activeOrder";
+import { getLoggedInUser } from "../data/user";
 
 const navLinks = [
   { to: "/", label: "Home" },
@@ -23,9 +23,9 @@ const iconButtonClass =
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const temPedidoAtivo = !!obterPedidoAtivo() && pathname !== "/status";
-  const usuario = obterUsuarioLogado();
-  const contaLink = usuario
+  const hasActiveOrder = !!getActiveOrder() && pathname !== "/status";
+  const user = getLoggedInUser();
+  const accountLink = user
     ? { to: "/account", label: "Conta" }
     : { to: "/login", label: "Entrar" };
 
@@ -48,16 +48,16 @@ const Header = () => {
               {label}
             </Link>
           ))}
-          <Link to={contaLink.to} className={navLinkClass}>
-            {contaLink.label}
+          <Link to={accountLink.to} className={navLinkClass}>
+            {accountLink.label}
           </Link>
         </nav>
 
         <div className="flex items-center justify-end gap-2">
-          {temPedidoAtivo && (
+          {hasActiveOrder && (
             <Link
               to="/status"
-              state={{ acompanhar: true }}
+              state={{ isTracking: true }}
               aria-label="Acompanhar pedido"
               className={iconButtonClass}
             >
@@ -96,11 +96,11 @@ const Header = () => {
             </Link>
           ))}
           <Link
-            to={contaLink.to}
+            to={accountLink.to}
             className={mobileNavLinkClass}
             onClick={closeMenu}
           >
-            {contaLink.label}
+            {accountLink.label}
           </Link>
         </nav>
       )}

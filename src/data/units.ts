@@ -1,4 +1,4 @@
-export type Produto = {
+export type Product = {
   id: string;
   image: string;
   title: string;
@@ -6,14 +6,14 @@ export type Produto = {
   price: string;
 };
 
-export type Unidade = {
+export type Unit = {
   id: string;
-  nome: string;
-  endereco: string;
-  cardapio: Produto[];
+  name: string;
+  address: string;
+  menu: Product[];
 };
 
-const imagens: Record<string, string> = {
+const images: Record<string, string> = {
   "carne-de-sol":
     "https://i.panelinha.com.br/i1/bk-8335-cp-2019-01-03-11389.webp",
   "acaraje":
@@ -56,169 +56,169 @@ const imagens: Record<string, string> = {
     "https://i0.wp.com/pitadinha.com/wp-content/uploads/2011/06/DSCF5987.jpg?fit=2048%2C1536&ssl=1",
 };
 
-const cardapioCompleto: Produto[] = [
+const fullMenu: Product[] = [
   {
     id: "carne-de-sol",
-    image: imagens["carne-de-sol"],
+    image: images["carne-de-sol"],
     title: "Carne de Sol",
     description: "Carne seca na manteiga de garrafa, com macaxeira cozida e feijão verde",
     price: "R$ 45,90",
   },
   {
     id: "baiao-de-dois",
-    image: imagens["baiao-de-dois"],
+    image: images["baiao-de-dois"],
     title: "Baião de Dois",
     description: "Arroz com feijão verde, queijo coalho derretido e bacon crocante",
     price: "R$ 32,00",
   },
   {
     id: "galinha-caipira",
-    image: imagens["galinha-caipira"],
+    image: images["galinha-caipira"],
     title: "Galinha Caipira",
     description: "Galinha cozida com legumes, temperada com cheiro-verde e pimenta",
     price: "R$ 38,00",
   },
   {
     id: "moqueca-de-peixe",
-    image: imagens["moqueca-de-peixe"],
+    image: images["moqueca-de-peixe"],
     title: "Moqueca de Peixe",
     description: "Peixe fresco cozido no leite de coco com pimentões, tomate e coentro",
     price: "R$ 48,00",
   },
   {
     id: "feijao-verde",
-    image: imagens["feijao-verde"],
+    image: images["feijao-verde"],
     title: "Feijão Verde com Queijo Coalho",
     description: "Feijão verde cozido com queijo coalho e linguiça calabresa",
     price: "R$ 28,00",
   },
   {
     id: "acaraje",
-    image: imagens.acaraje,
+    image: images.acaraje,
     title: "Acarajé",
     description: "Bolinho de feijão-fradinho frito no azeite de dendê, com vatapá e camarão",
     price: "R$ 18,00",
   },
   {
     id: "bobo-de-camarao",
-    image: imagens["bobo-de-camarao"],
+    image: images["bobo-de-camarao"],
     title: "Bobó de Camarão",
     description: "Camarões cozidos em purê de mandioca com leite de coco e pimenta",
     price: "R$ 40,00",
   },
   {
     id: "tapioca",
-    image: imagens.tapioca,
+    image: images.tapioca,
     title: "Tapioca Recheada",
     description: "Goma de tapioca recheada com queijo coalho e carne de sol desfiada",
     price: "R$ 22,00",
   },
   {
     id: "cuscuz-nordestino",
-    image: imagens["cuscuz-nordestino"],
+    image: images["cuscuz-nordestino"],
     title: "Cuscuz Nordestino",
     description: "Flocão de milho cozido no vapor, servido com ovo, queijo e manteiga de garrafa",
     price: "R$ 15,00",
   },
   {
     id: "macaxeira-frita",
-    image: imagens["macaxeira-frita"],
+    image: images["macaxeira-frita"],
     title: "Macaxeira Frita",
     description: "Mandioca frita crocante, temperada com alho e cheiro-verde",
     price: "R$ 16,00",
   },
   {
     id: "queijo-coalho",
-    image: imagens["queijo-coalho"],
+    image: images["queijo-coalho"],
     title: "Queijo Coalho na Brasa",
     description: "Queijo coalho grelhado na brasa, servido com mel de engenho",
     price: "R$ 18,00",
   },
   {
     id: "arroz-de-coco",
-    image: imagens["arroz-de-coco"],
+    image: images["arroz-de-coco"],
     title: "Arroz de Coco",
     description: "Arroz cozido no leite de coco com coco ralado fresco",
     price: "R$ 12,00",
   },
   {
     id: "bolo-de-rolo",
-    image: imagens["bolo-de-rolo"],
+    image: images["bolo-de-rolo"],
     title: "Bolo de Rolo",
     description: "Fino bolo de massa com goiabada, tradição pernambucana",
     price: "R$ 10,00",
   },
   {
     id: "cocada",
-    image: imagens.cocada,
+    image: images.cocada,
     title: "Cocada Baiana",
     description: "Doce de coco ralado cozido com açúcar e leite condensado",
     price: "R$ 8,00",
   },
   {
     id: "cartola",
-    image: imagens.cartola,
+    image: images.cartola,
     title: "Cartola",
     description: "Banana frita com queijo coalho, açúcar e canela — clássico pernambucano",
     price: "R$ 14,00",
   },
   {
     id: "pudim-de-leite",
-    image: imagens["pudim-de-leite"],
+    image: images["pudim-de-leite"],
     title: "Pudim de Leite",
     description: "Pudim caseiro cremoso com calda de caramelo",
     price: "R$ 12,00",
   },
   {
     id: "mungunza",
-    image: imagens.mungunza,
+    image: images.mungunza,
     title: "Mungunzá (Canjica Doce)",
     description: "Milho branco cozido com leite de coco, açúcar e canela",
     price: "R$ 10,00",
   },
   {
     id: "arroz-doce",
-    image: imagens["arroz-doce"],
+    image: images["arroz-doce"],
     title: "Arroz Doce",
     description: "Arroz cozido no leite com açúcar, canela e cravo",
     price: "R$ 9,00",
   },
   {
     id: "suco-de-caju",
-    image: imagens["suco-de-caju"],
+    image: images["suco-de-caju"],
     title: "Suco de Caju",
     description: "Suco natural de caju, doce e refrescante",
     price: "R$ 10,00",
   },
   {
     id: "caipirinha-de-caju",
-    image: imagens["caipirinha-de-caju"],
+    image: images["caipirinha-de-caju"],
     title: "Caipirinha de Caju",
     description: "Cachaça artesanal com suco de caju e limão",
     price: "R$ 16,00",
   },
 ];
 
-const buscarProduto = (id: string) => {
-  const produto = cardapioCompleto.find((item) => item.id === id);
-  if (!produto) throw new Error(`Produto não encontrado: ${id}`);
-  return produto;
+const findProduct = (id: string) => {
+  const product = fullMenu.find((item) => item.id === id);
+  if (!product) throw new Error(`Produto não encontrado: ${id}`);
+  return product;
 };
 
-const montarCardapio = (
-  itens: Array<{ id: string; price?: string; description?: string }>,
-): Produto[] =>
-  itens.map(({ id, price, description }) => ({
-    ...buscarProduto(id),
-    price: price ?? buscarProduto(id).price,
-    description: description ?? buscarProduto(id).description,
+const buildMenu = (
+  items: Array<{ id: string; price?: string; description?: string }>,
+): Product[] =>
+  items.map(({ id, price, description }) => ({
+    ...findProduct(id),
+    price: price ?? findProduct(id).price,
+    description: description ?? findProduct(id).description,
   }));
 
-export type ProdutoOferta = Produto & {
+export type ProductOffer = Product & {
   category: string;
 };
 
-const categoriasPorProduto: Record<string, string> = {
+const categoriesByProduct: Record<string, string> = {
   cocada: "Doces",
   "bolo-de-rolo": "Doces",
   cartola: "Doces",
@@ -229,7 +229,7 @@ const categoriasPorProduto: Record<string, string> = {
   "caipirinha-de-caju": "Bebidas",
 };
 
-const ofertasSemana: Array<{ id: string; price: string }> = [
+const weeklyOffers: Array<{ id: string; price: string }> = [
   { id: "carne-de-sol", price: "R$ 39,90" },
   { id: "acaraje", price: "R$ 14,00" },
   { id: "baiao-de-dois", price: "R$ 26,90" },
@@ -238,24 +238,24 @@ const ofertasSemana: Array<{ id: string; price: string }> = [
   { id: "cocada", price: "R$ 6,00" },
 ];
 
-export const obterCategoriaProduto = (id: string) =>
-  categoriasPorProduto[id] ?? "Comidas Típicas";
+export const getProductCategory = (id: string) =>
+  categoriesByProduct[id] ?? "Comidas Típicas";
 
-export const produtosOfertas: ProdutoOferta[] = ofertasSemana.map(
+export const offerProducts: ProductOffer[] = weeklyOffers.map(
   ({ id, price }) => ({
-    ...buscarProduto(id),
+    ...findProduct(id),
     price,
-    category: obterCategoriaProduto(id),
+    category: getProductCategory(id),
   }),
 );
 
 
-export const unidades: Unidade[] = [
+export const units: Unit[] = [
   {
     id: "centro-sp",
-    nome: "Centro - São Paulo",
-    endereco: "Rua das Flores, 123 - Centro - SP",
-    cardapio: montarCardapio([
+    name: "Centro - São Paulo",
+    address: "Rua das Flores, 123 - Centro - SP",
+    menu: buildMenu([
       { id: "carne-de-sol" },
       { id: "baiao-de-dois" },
       { id: "galinha-caipira", price: "R$ 40,00" },
@@ -278,9 +278,9 @@ export const unidades: Unidade[] = [
   },
   {
     id: "recife",
-    nome: "Recife - PE",
-    endereco: "Av. Boa Viagem, 500 - Boa Viagem - PE",
-    cardapio: montarCardapio([
+    name: "Recife - PE",
+    address: "Av. Boa Viagem, 500 - Boa Viagem - PE",
+    menu: buildMenu([
       {
         id: "carne-de-sol",
         price: "R$ 42,00",
@@ -298,9 +298,9 @@ export const unidades: Unidade[] = [
   },
   {
     id: "fortaleza",
-    nome: "Fortaleza - CE",
-    endereco: "Rua Iracema, 88 - Meireles - CE",
-    cardapio: montarCardapio([
+    name: "Fortaleza - CE",
+    address: "Rua Iracema, 88 - Meireles - CE",
+    menu: buildMenu([
       {
         id: "carne-de-sol",
         price: "R$ 48,00",
@@ -331,16 +331,16 @@ export const unidades: Unidade[] = [
   },
 ];
 
-const UNIDADE_STORAGE_KEY = "raizes-unidade-selecionada";
+const UNIT_STORAGE_KEY = "raizes-unidade-selecionada";
 
-export const obterUnidadeSelecionada = (): string => {
-  const salva = sessionStorage.getItem(UNIDADE_STORAGE_KEY);
-  if (salva && unidades.some((unidade) => unidade.id === salva)) {
-    return salva;
+export const getSelectedUnit = (): string => {
+  const saved = sessionStorage.getItem(UNIT_STORAGE_KEY);
+  if (saved && units.some((unit) => unit.id === saved)) {
+    return saved;
   }
-  return unidades[0].id;
+  return units[0].id;
 };
 
-export const salvarUnidadeSelecionada = (id: string) => {
-  sessionStorage.setItem(UNIDADE_STORAGE_KEY, id);
+export const saveSelectedUnit = (id: string) => {
+  sessionStorage.setItem(UNIT_STORAGE_KEY, id);
 };

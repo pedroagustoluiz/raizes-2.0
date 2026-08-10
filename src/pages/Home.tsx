@@ -2,16 +2,16 @@ import { CheckCircle2, ChefHat, Leaf, MapPin, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import DepoimentosSection from "../components/DepoimentosSection";
-import UnidadeSelectorSection from "../components/UnidadeSelectorSection";
-import { adicionarAoCarrinho, parsePreco } from "../data/carrinho";
+import TestimonialsSection from "../components/TestimonialsSection";
+import UnitSelectorSection from "../components/UnitSelectorSection";
+import { addToCart, parsePrice } from "../data/cart";
 import {
-  obterCategoriaProduto,
-  produtosOfertas,
-  type Produto,
-} from "../data/unidades";
+  getProductCategory,
+  offerProducts,
+  type Product,
+} from "../data/units";
 
-const diferenciais = [
+const differentiators = [
   {
     icon: Leaf,
     title: "Produtos Regionais",
@@ -38,24 +38,24 @@ const diferenciais = [
   },
 ];
 
-const depoimentos = [
+const testimonials = [
   {
-    nome: "Maria Clara S.",
-    texto:
+    name: "Maria Clara S.",
+    text:
       "A carne de sol é simplesmente incrível! Sabor de comida caseira, como na minha terra. Já virou pedido fixo aqui em casa.",
-    nota: 5,
+    rating: 5,
   },
   {
-    nome: "João Pedro M.",
-    texto:
+    name: "João Pedro M.",
+    text:
       "Entrega rápida e produtos sempre frescos. Dá para sentir o cuidado em cada embalagem. Recomendo demais!",
-    nota: 5,
+    rating: 5,
   },
   {
-    nome: "Ana Luísa R.",
-    texto:
+    name: "Ana Luísa R.",
+    text:
       "Encontrei aqui os sabores do Nordeste que tanto sentia falta. Qualidade excelente e atendimento muito atencioso.",
-    nota: 5,
+    rating: 5,
   },
 ];
 
@@ -63,7 +63,7 @@ const Home = () => {
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimeoutRef = useRef<number | null>(null);
 
-  const mostrarToast = () => {
+  const showToast = () => {
     setToastVisible(true);
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
     toastTimeoutRef.current = window.setTimeout(
@@ -72,16 +72,16 @@ const Home = () => {
     );
   };
 
-  const handleAddToCart = (produto: Produto) => {
-    adicionarAoCarrinho({
-      id: produto.id,
-      image: produto.image,
-      title: produto.title,
-      category: obterCategoriaProduto(produto.id),
-      unitPrice: parsePreco(produto.price),
+  const handleAddToCart = (product: Product) => {
+    addToCart({
+      id: product.id,
+      image: product.image,
+      title: product.title,
+      category: getProductCategory(product.id),
+      unitPrice: parsePrice(product.price),
     });
 
-    mostrarToast();
+    showToast();
   };
 
   return (
@@ -117,7 +117,7 @@ const Home = () => {
         </h2>
         <hr className="w-full border-orange-500" />
         <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {diferenciais.map(({ icon: Icon, title, description }) => (
+          {differentiators.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
               className="flex flex-col items-center gap-3 rounded-xl bg-white p-5 text-center shadow-2xl shadow-black"
@@ -135,20 +135,20 @@ const Home = () => {
         </h2>
         <hr />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {produtosOfertas.map((produto) => (
+          {offerProducts.map((product) => (
             <Card
-              key={produto.id}
-              image={produto.image}
-              title={produto.title}
-              description={produto.description}
-              price={produto.price}
-              onAddToCart={() => handleAddToCart(produto)}
+              key={product.id}
+              image={product.image}
+              title={product.title}
+              description={product.description}
+              price={product.price}
+              onAddToCart={() => handleAddToCart(product)}
             />
           ))}
         </div>
       </div>
-      <UnidadeSelectorSection onAddToCart={handleAddToCart} />
-      <DepoimentosSection depoimentos={depoimentos} />
+      <UnitSelectorSection onAddToCart={handleAddToCart} />
+      <TestimonialsSection testimonials={testimonials} />
     </div>
   );
 };

@@ -14,59 +14,59 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../components/Button";
 import {
-  limparCarrinho,
-  obterCarrinho,
-  salvarCarrinho,
-  type CarrinhoItem,
-} from "../data/carrinho";
-import { CASHBACK_POR_COMPRA, creditarCoins, debitarCoins, obterSaldoCoins, validadeSaldo } from "../data/fidelidade";
-import { salvarPedidoAtivo, type PedidoStatus } from "../data/pedidoAtivo";
-import { obterUsuarioLogado, type Usuario } from "../data/usuario";
+  clearCart,
+  getCart,
+  saveCart,
+  type CartItem,
+} from "../data/cart";
+import { CASHBACK_PER_ORDER, creditCoins, debitCoins, getCoinsBalance, balanceValidUntil } from "../data/loyalty";
+import { saveActiveOrder, type OrderStatus } from "../data/activeOrder";
+import { getLoggedInUser, type User } from "../data/user";
 import {
-  obterUnidadeSelecionada,
-  salvarUnidadeSelecionada,
-  unidades,
-} from "../data/unidades";
+  getSelectedUnit,
+  saveSelectedUnit,
+  units,
+} from "../data/units";
 
-type MetodoPagamento = "pix" | "dinheiro" | "cartao";
+type PaymentMethod = "pix" | "card" | "cash";
 
 const formatPrice = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const metodosPagamento: {
-  id: MetodoPagamento;
+const paymentMethods: {
+  id: PaymentMethod;
   label: string;
-  descricao: string;
+  description: string;
   icon: typeof QrCode;
 }[] = [
   {
-    id: "cartao",
+    id: "card",
     label: "Cartão de Crédito",
-    descricao: "Parcelamento disponível",
+    description: "Parcelamento disponível",
     icon: CreditCard,
   },
   {
     id: "pix",
     label: "PIX",
-    descricao: "Pagamento instantâneo",
+    description: "Pagamento instantâneo",
     icon: QrCode,
   },
   {
-    id: "dinheiro",
+    id: "cash",
     label: "Dinheiro",
-    descricao: "Pagar na retirada",
+    description: "Pagar na retirada",
     icon: Banknote,
   },
 ];
 
-const formatNumeroCartao = (value: string) =>
+const formatCardNumber = (value: string) =>
   value
     .replace(/\D/g, "")
     .slice(0, 16)
     .replace(/(\d{4})(?=\d)/g, "$1 ")
     .trim();
 
-const formatValidadeCartao = (value: string) => {
+const formatCardExpiry = (value: string) => {
   const digits = value.replace(/\D/g, "").slice(0, 4);
   if (digits.length <= 2) return digits;
   return `${digits.slice(0, 2)}/${digits.slice(2)}`;
@@ -77,45 +77,45 @@ const inputClass =
 
 const inputReadonlyClass = `${inputClass} cursor-default bg-amber-50 text-orange-900`;
 
-const qrCodePixSimulado =
+const simulatedPixQrCode =
   "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PIX-SIMULACAO-RAIZES-DO-NORDESTE";
 
-const CUPONS = {
+const COUPONS = {
   NORDESTE10: 0.05,
   ANIVERSARIO15: 0.15,
 } as const;
 
-type CodigoCupom = keyof typeof CUPONS;
+type CouponCode = keyof typeof COUPONS;
 
-const isCodigoCupom = (codigo: string): codigo is CodigoCupom =>
-  codigo in CUPONS;
+const isCouponCode = (code: string): code is CouponCode =>
+  code in COUPONS;
 
-const obterDescontoCupom = (codigo: string): number =>
-  isCodigoCupom(codigo) ? CUPONS[codigo] : 0;
+const getCouponDiscount = (code: string): number =>
+  isCouponCode(code) ? COUPONS[code] : 0;
 
-const FORMA_PAGAMENTO_LABEL: Record<MetodoPagamento, string> = {
+const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   pix: "PIX",
-  cartao: "Cartão de Crédito",
-  dinheiro: "Dinheiro",
+  card: "Cartão de Crédito",
+  cash: "Dinheiro",
 };
 
-const gerarNumeroPedido = () =>
+const generateOrderNumber = () =>
   String(Math.floor(10_000_000 + Math.random() * 90_000_000));
 
-const gerarTransacao = () =>
+const generateTransaction = () =>
   `TXN-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
-type SecaoPagamentoPixProps = {
+type PixPaymentSectionProps = {
   total: number;
-  usuario: Usuario;
+  user: User;
   className?: string;
 };
 
-const SecaoPagamentoPix = ({
+const PixPaymentSection = ({
   total,
-  usuario,
+  user,
   className = "",
-}: SecaoPagamentoPixProps) => (
+}: PixPaymentSectionProps) => (
   <div
     className={`scroll-mt-5 rounded-xl bg-white p-5 shadow-2xl shadow-black ${className}`}
   >
@@ -129,7 +129,7 @@ const SecaoPagamentoPix = ({
       <div className="flex flex-col items-center gap-2">
         <div className="rounded-lg border-2 border-orange-200 bg-white p-3">
           <img
-            src={qrCodePixSimulado}
+            src={simulatedPixQrCode}
             alt="QR Code PIX simulado"
             className="h-44 w-44"
           />
@@ -169,7 +169,7 @@ const SecaoPagamentoPix = ({
           id="pix-nome"
           type="text"
           readOnly
-          value={usuario.nome}
+          value={user.name}
           className={inputReadonlyClass}
         />
       </div>
@@ -182,7 +182,7 @@ const SecaoPagamentoPix = ({
           id="pix-email"
           type="email"
           readOnly
-          value={usuario.email}
+          value={user.email}
           className={inputReadonlyClass}
         />
       </div>
@@ -198,7 +198,7 @@ const SecaoPagamentoPix = ({
           id="pix-nascimento"
           type="date"
           readOnly
-          value={usuario.dataNascimento}
+          value={user.birthDate}
           className={inputReadonlyClass}
         />
       </div>
@@ -209,39 +209,39 @@ const SecaoPagamentoPix = ({
 const Cart = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const cupomInicial = searchParams.get("cupom")?.trim().toUpperCase() ?? "";
-  const cupomValidoInicial = isCodigoCupom(cupomInicial) ? cupomInicial : "";
+  const initialCoupon = searchParams.get("coupon")?.trim().toUpperCase() ?? "";
+  const validInitialCoupon = isCouponCode(initialCoupon) ? initialCoupon : "";
 
-  const usuario = obterUsuarioLogado();
-  const [items, setItems] = useState<CarrinhoItem[]>(() => obterCarrinho() ?? []);
-  const [unidadeId, setUnidadeId] = useState(() => obterUnidadeSelecionada());
-  const [saldoAtual, setSaldoAtual] = useState(() =>
-    obterSaldoCoins(usuario?.email ?? ""),
+  const user = getLoggedInUser();
+  const [items, setItems] = useState<CartItem[]>(() => getCart() ?? []);
+  const [unitId, setUnitId] = useState(() => getSelectedUnit());
+  const [currentBalance, setCurrentBalance] = useState(() =>
+    getCoinsBalance(user?.email ?? ""),
   );
-  const [cupom, setCupom] = useState(cupomValidoInicial);
-  const [cupomInvalido, setCupomInvalido] = useState(false);
-  const [cupomAplicado, setCupomAplicado] = useState(!!cupomValidoInicial);
-  const [cupomCodigoAplicado, setCupomCodigoAplicado] = useState(cupomValidoInicial);
-  const [descontoCupomPercentual, setDescontoCupomPercentual] = useState(() =>
-    obterDescontoCupom(cupomValidoInicial),
+  const [coupon, setCoupon] = useState(validInitialCoupon);
+  const [couponInvalid, setCouponInvalid] = useState(false);
+  const [couponApplied, setCouponApplied] = useState(!!validInitialCoupon);
+  const [appliedCouponCode, setAppliedCouponCode] = useState(validInitialCoupon);
+  const [couponDiscountPercent, setCouponDiscountPercent] = useState(() =>
+    getCouponDiscount(validInitialCoupon),
   );
-  const [metodoPagamento, setMetodoPagamento] =
-    useState<MetodoPagamento>("cartao");
-  const [numeroCartao, setNumeroCartao] = useState("");
-  const [nomeCartao, setNomeCartao] = useState("");
-  const [validadeCartao, setValidadeCartao] = useState("");
-  const [cvvCartao, setCvvCartao] = useState("");
-  const [usarCoins, setUsarCoins] = useState(false);
-  const [erroPagamento, setErroPagamento] = useState("");
-  const [confirmacaoPixAberta, setConfirmacaoPixAberta] = useState(false);
+  const [paymentMethod, setPaymentMethod] =
+    useState<PaymentMethod>("card");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardName, setCardName] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvv, setCardCvv] = useState("");
+  const [useCoins, setUseCoins] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
+  const [pixConfirmationOpen, setPixConfirmationOpen] = useState(false);
   const pixMobileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    salvarCarrinho(items);
+    saveCart(items);
   }, [items]);
 
   useEffect(() => {
-    if (metodoPagamento !== "pix" || items.length === 0) return;
+    if (paymentMethod !== "pix" || items.length === 0) return;
 
     const isMobile = window.matchMedia("(max-width: 1023px)").matches;
     if (!isMobile) return;
@@ -254,38 +254,38 @@ const Cart = () => {
     }, 100);
 
     return () => window.clearTimeout(timer);
-  }, [metodoPagamento, items.length]);
+  }, [paymentMethod, items.length]);
 
-  const unidadeAtual =
-    unidades.find((unidade) => unidade.id === unidadeId) ?? unidades[0];
+  const currentUnit =
+    units.find((unit) => unit.id === unitId) ?? units[0];
 
-  const cardapioIds = useMemo(
-    () => new Set(unidadeAtual.cardapio.map((produto) => produto.id)),
-    [unidadeAtual],
+  const menuProductIds = useMemo(
+    () => new Set(currentUnit.menu.map((product) => product.id)),
+    [currentUnit],
   );
 
-  const totalItens = items.reduce((acc, item) => acc + item.quantity, 0);
+  const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = items.reduce(
     (acc, item) => acc + item.unitPrice * item.quantity,
     0,
   );
 
-  const descontoCupom = cupomAplicado
-    ? subtotal * descontoCupomPercentual
+  const couponDiscount = couponApplied
+    ? subtotal * couponDiscountPercent
     : 0;
-  const subtotalComCupom = subtotal - descontoCupom;
-  const descontoCoins = usarCoins
-    ? Math.min(saldoAtual, subtotalComCupom)
+  const subtotalAfterCoupon = subtotal - couponDiscount;
+  const coinsDiscount = useCoins
+    ? Math.min(currentBalance, subtotalAfterCoupon)
     : 0;
-  const total = Math.max(subtotalComCupom - descontoCoins, 0);
-  const podeUsarCoins = !!usuario && saldoAtual > 0 && subtotal > 0;
+  const total = Math.max(subtotalAfterCoupon - coinsDiscount, 0);
+  const canUseCoins = !!user && currentBalance > 0 && subtotal > 0;
 
-  const handleUnidadeChange = (id: string) => {
-    setUnidadeId(id);
-    salvarUnidadeSelecionada(id);
+  const handleUnitChange = (id: string) => {
+    setUnitId(id);
+    saveSelectedUnit(id);
   };
 
-  const atualizarQuantidade = (id: string, delta: number) => {
+  const updateQuantity = (id: string, delta: number) => {
     setItems((prev) =>
       prev
         .map((item) =>
@@ -297,67 +297,67 @@ const Cart = () => {
     );
   };
 
-  const removerItem = (id: string) => {
+  const removeItem = (id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const aplicarCupom = () => {
-    const codigo = cupom.trim().toUpperCase();
-    const percentual = obterDescontoCupom(codigo);
+  const applyCoupon = () => {
+    const code = coupon.trim().toUpperCase();
+    const percent = getCouponDiscount(code);
 
-    if (!percentual) {
-      setCupomInvalido(true);
-      setCupomAplicado(false);
-      setCupomCodigoAplicado("");
-      setDescontoCupomPercentual(0);
+    if (!percent) {
+      setCouponInvalid(true);
+      setCouponApplied(false);
+      setAppliedCouponCode("");
+      setCouponDiscountPercent(0);
       return;
     }
 
-    setCupomInvalido(false);
-    setCupomAplicado(true);
-    setCupomCodigoAplicado(codigo);
-    setDescontoCupomPercentual(percentual);
+    setCouponInvalid(false);
+    setCouponApplied(true);
+    setAppliedCouponCode(code);
+    setCouponDiscountPercent(percent);
   };
 
-  const validarCartao = (): string | null => {
-    const digitos = numeroCartao.replace(/\D/g, "");
-    if (digitos.length !== 16) {
+  const validateCard = (): string | null => {
+    const digits = cardNumber.replace(/\D/g, "");
+    if (digits.length !== 16) {
       return "Informe o número do cartão completo (16 dígitos).";
     }
-    if (!nomeCartao.trim()) {
+    if (!cardName.trim()) {
       return "Informe o nome impresso no cartão.";
     }
-    const validadeDigitos = validadeCartao.replace(/\D/g, "");
-    if (validadeDigitos.length !== 4) {
+    const expiryDigits = cardExpiry.replace(/\D/g, "");
+    if (expiryDigits.length !== 4) {
       return "Informe a validade no formato MM/AA.";
     }
-    const mes = Number(validadeDigitos.slice(0, 2));
-    if (mes < 1 || mes > 12) {
+    const month = Number(expiryDigits.slice(0, 2));
+    if (month < 1 || month > 12) {
       return "Mês de validade inválido.";
     }
-    if (cvvCartao.length < 3) {
+    if (cardCvv.length < 3) {
       return "Informe o CVV do cartão.";
     }
     return null;
   };
 
-  const concluirPedido = () => {
-    const pedido: PedidoStatus = {
-      numeroPedido: gerarNumeroPedido(),
-      transacao: gerarTransacao(),
-      formaPagamento: FORMA_PAGAMENTO_LABEL[metodoPagamento],
+  const completeOrder = () => {
+    const order: OrderStatus = {
+      orderNumber: generateOrderNumber(),
+      transaction: generateTransaction(),
+      paymentMethod: PAYMENT_METHOD_LABEL[paymentMethod],
       subtotal,
-      totalPago: total,
-      unidadeRetirada: unidadeAtual.nome,
-      previsaoPreparo: "10 a 15 minutos",
-      dataPedido: new Date().toLocaleString("pt-BR", {
+      totalPaid: total,
+      pickupUnit: currentUnit.name,
+      prepTimeEstimate: "10 a 15 minutos",
+      orderDate: new Date().toLocaleString("pt-BR", {
         day: "2-digit",
         month: "long",
         year: "numeric",
         hour: "2-digit",
         minute: "2-digit",
       }),
-      itens: items.map(({ title, unitPrice, quantity, image }) => ({
+      items: items.map(({ title, unitPrice, quantity, image }) => ({
         title,
         unitPrice,
         quantity,
@@ -365,54 +365,54 @@ const Cart = () => {
       })),
     };
 
-    if (usuario && descontoCoins > 0) {
-      debitarCoins(usuario.email, descontoCoins);
+    if (user && coinsDiscount > 0) {
+      debitCoins(user.email, coinsDiscount);
     }
 
-    if (usuario) {
-      creditarCoins(usuario.email, CASHBACK_POR_COMPRA);
-      setSaldoAtual(obterSaldoCoins(usuario.email));
+    if (user) {
+      creditCoins(user.email, CASHBACK_PER_ORDER);
+      setCurrentBalance(getCoinsBalance(user.email));
     }
 
-    salvarPedidoAtivo(pedido);
-    limparCarrinho();
+    saveActiveOrder(order);
+    clearCart();
     setItems([]);
-    navigate("/status", { state: pedido });
+    navigate("/status", { state: order });
   };
 
-  const finalizarPedido = () => {
-    if (!usuario) {
+  const finalizeOrder = () => {
+    if (!user) {
       navigate("/register?redirect=/cart");
       return;
     }
 
     if (items.length === 0) return;
 
-    setErroPagamento("");
+    setPaymentError("");
 
-    if (metodoPagamento === "cartao") {
-      const erroCartao = validarCartao();
-      if (erroCartao) {
-        setErroPagamento(erroCartao);
+    if (paymentMethod === "card") {
+      const cardError = validateCard();
+      if (cardError) {
+        setPaymentError(cardError);
         return;
       }
-      concluirPedido();
+      completeOrder();
       return;
     }
 
-    if (metodoPagamento === "dinheiro") {
-      concluirPedido();
+    if (paymentMethod === "cash") {
+      completeOrder();
       return;
     }
 
-    if (metodoPagamento === "pix") {
-      setConfirmacaoPixAberta(true);
+    if (paymentMethod === "pix") {
+      setPixConfirmationOpen(true);
     }
   };
 
-  const confirmarPagamentoPix = () => {
-    setConfirmacaoPixAberta(false);
-    concluirPedido();
+  const confirmPixPayment = () => {
+    setPixConfirmationOpen(false);
+    completeOrder();
   };
 
   return (
@@ -421,7 +421,7 @@ const Cart = () => {
         <h1 className="text-2xl font-bold text-orange-800">
           Meu Carrinho{" "}
           <span className="text-orange-500">
-            ({totalItens} {totalItens === 1 ? "item" : "itens"})
+            ({totalItems} {totalItems === 1 ? "item" : "itens"})
           </span>
         </h1>
       </div>
@@ -446,8 +446,8 @@ const Cart = () => {
             </div>
           ) : (
             items.map((item) => {
-              const indisponivel = !cardapioIds.has(item.id);
-              const subtotalItem = item.unitPrice * item.quantity;
+              const unavailable = !menuProductIds.has(item.id);
+              const itemSubtotal = item.unitPrice * item.quantity;
 
               return (
                 <div key={item.id} className="flex flex-col gap-3">
@@ -455,7 +455,7 @@ const Cart = () => {
                     <button
                       type="button"
                       aria-label={`Remover ${item.title}`}
-                      onClick={() => removerItem(item.id)}
+                      onClick={() => removeItem(item.id)}
                       className="absolute right-3 top-3 rounded-full p-1 text-orange-400 transition-colors hover:bg-orange-50 hover:text-orange-600"
                     >
                       <Trash2 className="h-5 w-5" />
@@ -485,7 +485,7 @@ const Cart = () => {
                           <button
                             type="button"
                             aria-label="Diminuir quantidade"
-                            onClick={() => atualizarQuantidade(item.id, -1)}
+                            onClick={() => updateQuantity(item.id, -1)}
                             className="flex h-8 w-8 items-center justify-center rounded-md border border-orange-300 text-orange-500 transition-colors hover:bg-orange-50"
                           >
                             <Minus className="h-4 w-4" />
@@ -496,7 +496,7 @@ const Cart = () => {
                           <button
                             type="button"
                             aria-label="Aumentar quantidade"
-                            onClick={() => atualizarQuantidade(item.id, 1)}
+                            onClick={() => updateQuantity(item.id, 1)}
                             className="flex h-8 w-8 items-center justify-center rounded-md border border-orange-300 text-orange-500 transition-colors hover:bg-orange-50"
                           >
                             <Plus className="h-4 w-4" />
@@ -504,20 +504,20 @@ const Cart = () => {
                         </div>
 
                         <p className="text-lg font-bold text-orange-800">
-                          {formatPrice(subtotalItem)}
+                          {formatPrice(itemSubtotal)}
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  {indisponivel && (
+                  {unavailable && (
                     <div className="flex items-start gap-2 rounded-lg border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-700">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                       <p>
                         Item indisponível para esta unidade no momento.{" "}
                         <button
                           type="button"
-                          onClick={() => removerItem(item.id)}
+                          onClick={() => removeItem(item.id)}
                           className="font-bold underline transition-colors hover:text-orange-900"
                         >
                           Remover
@@ -540,13 +540,13 @@ const Cart = () => {
             </Link>
           )}
 
-          {items.length > 0 && metodoPagamento === "pix" && usuario && (
+          {items.length > 0 && paymentMethod === "pix" && user && (
             <div ref={pixMobileRef}>
-              <SecaoPagamentoPix total={total} usuario={usuario} />
+              <PixPaymentSection total={total} user={user} />
             </div>
           )}
 
-          {items.length > 0 && metodoPagamento === "cartao" && (
+          {items.length > 0 && paymentMethod === "card" && (
             <div className="rounded-xl bg-white p-5 shadow-2xl shadow-black">
               <h2 className="text-xl font-bold text-orange-800">
                 Dados do cartão
@@ -572,9 +572,9 @@ const Cart = () => {
                     type="text"
                     inputMode="numeric"
                     autoComplete="cc-number"
-                    value={numeroCartao}
+                    value={cardNumber}
                     onChange={(e) =>
-                      setNumeroCartao(formatNumeroCartao(e.target.value))
+                      setCardNumber(formatCardNumber(e.target.value))
                     }
                     placeholder="0000 0000 0000 0000"
                     className={inputClass}
@@ -595,8 +595,8 @@ const Cart = () => {
                     id="nome-cartao"
                     type="text"
                     autoComplete="cc-name"
-                    value={nomeCartao}
-                    onChange={(e) => setNomeCartao(e.target.value.toUpperCase())}
+                    value={cardName}
+                    onChange={(e) => setCardName(e.target.value.toUpperCase())}
                     placeholder="COMO IMPRESSO NO CARTÃO"
                     className={`${inputClass} uppercase`}
                   />
@@ -618,9 +618,9 @@ const Cart = () => {
                       type="text"
                       inputMode="numeric"
                       autoComplete="cc-exp"
-                      value={validadeCartao}
+                      value={cardExpiry}
                       onChange={(e) =>
-                        setValidadeCartao(formatValidadeCartao(e.target.value))
+                        setCardExpiry(formatCardExpiry(e.target.value))
                       }
                       placeholder="MM/AA"
                       className={inputClass}
@@ -642,9 +642,9 @@ const Cart = () => {
                       type="text"
                       inputMode="numeric"
                       autoComplete="cc-csc"
-                      value={cvvCartao}
+                      value={cardCvv}
                       onChange={(e) =>
-                        setCvvCartao(e.target.value.replace(/\D/g, "").slice(0, 4))
+                        setCardCvv(e.target.value.replace(/\D/g, "").slice(0, 4))
                       }
                       placeholder="123"
                       className={inputClass}
@@ -667,19 +667,19 @@ const Cart = () => {
               <span className="text-orange-600">Subtotal</span>
               <span className="font-medium">{formatPrice(subtotal)}</span>
             </div>
-            {descontoCupom > 0 && (
+            {couponDiscount > 0 && (
               <div className="flex justify-between text-green-700">
-                <span>Desconto cupom ({cupomCodigoAplicado})</span>
+                <span>Desconto cupom ({appliedCouponCode})</span>
                 <span className="font-medium">
-                  - {formatPrice(descontoCupom)}
+                  - {formatPrice(couponDiscount)}
                 </span>
               </div>
             )}
-            {descontoCoins > 0 && (
+            {coinsDiscount > 0 && (
               <div className="flex justify-between text-green-700">
                 <span>Desconto CoinsRaízes</span>
                 <span className="font-medium">
-                  - {formatPrice(descontoCoins)}
+                  - {formatPrice(coinsDiscount)}
                 </span>
               </div>
             )}
@@ -691,7 +691,7 @@ const Cart = () => {
             </div>
           </div>
 
-          {usuario && (
+          {user && (
             <div className="mt-5 flex flex-col gap-3 rounded-lg border border-orange-200 bg-orange-50 p-4">
               <div className="flex items-center gap-2">
                 <CircleDollarSign className="h-5 w-5 text-green-600" />
@@ -701,35 +701,35 @@ const Cart = () => {
               </div>
               <p className="text-sm text-orange-700">
                 Saldo disponível:{" "}
-                <span className="font-bold">{formatPrice(saldoAtual)}</span>
+                <span className="font-bold">{formatPrice(currentBalance)}</span>
               </p>
               <p className="text-xs text-orange-500">
-                Ganhe {formatPrice(CASHBACK_POR_COMPRA)} de cashback a cada
+                Ganhe {formatPrice(CASHBACK_PER_ORDER)} de cashback a cada
                 compra finalizada.
               </p>
               <label
                 className={`flex cursor-pointer items-start gap-2 text-sm text-orange-800 ${
-                  !podeUsarCoins ? "cursor-not-allowed opacity-50" : ""
+                  !canUseCoins ? "cursor-not-allowed opacity-50" : ""
                 }`}
               >
                 <input
                   type="checkbox"
-                  checked={usarCoins}
-                  disabled={!podeUsarCoins}
-                  onChange={(e) => setUsarCoins(e.target.checked)}
+                  checked={useCoins}
+                  disabled={!canUseCoins}
+                  onChange={(e) => setUseCoins(e.target.checked)}
                   className="mt-0.5 rounded border-orange-300 text-orange-600 focus:ring-orange-500 disabled:cursor-not-allowed"
                 />
                 <span>
                   Usar CoinsRaízes neste pedido
-                  {usarCoins && descontoCoins > 0 && (
+                  {useCoins && coinsDiscount > 0 && (
                     <span className="mt-1 block text-xs text-green-700">
-                      Desconto de {formatPrice(descontoCoins)} aplicado
+                      Desconto de {formatPrice(coinsDiscount)} aplicado
                     </span>
                   )}
                 </span>
               </label>
               <p className="text-xs text-orange-400">
-                Saldo válido até {validadeSaldo}.{" "}
+                Saldo válido até {balanceValidUntil}.{" "}
                 <Link
                   to="/loyalty"
                   className="font-bold text-orange-500 underline transition-colors hover:text-orange-800"
@@ -751,35 +751,35 @@ const Cart = () => {
               <input
                 id="cupom"
                 type="text"
-                value={cupom}
+                value={coupon}
                 onChange={(e) => {
-                  setCupom(e.target.value.toUpperCase());
-                  setCupomInvalido(false);
-                  setCupomAplicado(false);
-                  setCupomCodigoAplicado("");
-                  setDescontoCupomPercentual(0);
+                  setCoupon(e.target.value.toUpperCase());
+                  setCouponInvalid(false);
+                  setCouponApplied(false);
+                  setAppliedCouponCode("");
+                  setCouponDiscountPercent(0);
                 }}
                 placeholder="CÓDIGO"
                 className="flex-1 rounded-md border border-orange-300 px-3 py-2 text-sm uppercase outline-none focus:border-orange-500"
               />
               <button
                 type="button"
-                onClick={aplicarCupom}
+                onClick={applyCoupon}
                 className="rounded-md bg-orange-100 px-4 py-2 text-sm font-bold text-orange-500 transition-colors hover:bg-orange-200"
               >
                 Aplicar
               </button>
             </div>
-            {cupomAplicado && (
+            {couponApplied && (
               <div className="flex items-start gap-2 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-700">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <p>
-                  Cupom {cupomCodigoAplicado} aplicado! Você ganhou{" "}
-                  {descontoCupomPercentual * 100}% de desconto.
+                  Cupom {appliedCouponCode} aplicado! Você ganhou{" "}
+                  {couponDiscountPercent * 100}% de desconto.
                 </p>
               </div>
             )}
-            {cupomInvalido && (
+            {couponInvalid && (
               <div className="flex items-start gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <p>Código de cupom inválido. Verifique e tente novamente.</p>
@@ -802,17 +802,17 @@ const Cart = () => {
             </label>
             <select
               id="unidade"
-              value={unidadeId}
-              onChange={(e) => handleUnidadeChange(e.target.value)}
+              value={unitId}
+              onChange={(e) => handleUnitChange(e.target.value)}
               className="rounded-md border border-orange-300 px-3 py-2 text-sm outline-none focus:border-orange-500"
             >
-              {unidades.map((unidade) => (
-                <option key={unidade.id} value={unidade.id}>
-                  {unidade.nome}
+              {units.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  {unit.name}
                 </option>
               ))}
             </select>
-            <p className="text-xs text-orange-400">{unidadeAtual.endereco}</p>
+            <p className="text-xs text-orange-400">{currentUnit.address}</p>
           </div>
 
           <div className="mt-5 flex flex-col gap-2">
@@ -823,18 +823,18 @@ const Cart = () => {
               </span>
             </span>
             <div className="flex flex-col gap-2">
-              {metodosPagamento.map((metodo) => {
-                const Icon = metodo.icon;
-                const selecionado = metodoPagamento === metodo.id;
+              {paymentMethods.map((method) => {
+                const Icon = method.icon;
+                const isSelected = paymentMethod === method.id;
 
                 return (
                   <button
-                    key={metodo.id}
+                    key={method.id}
                     type="button"
-                    aria-pressed={selecionado}
-                    onClick={() => setMetodoPagamento(metodo.id)}
+                    aria-pressed={isSelected}
+                    onClick={() => setPaymentMethod(method.id)}
                     className={`flex items-center gap-3 rounded-md border px-3 py-3 text-left text-sm transition-colors ${
-                      selecionado
+                      isSelected
                         ? "border-orange-500 bg-orange-50"
                         : "border-orange-300 hover:bg-orange-50"
                     }`}
@@ -842,10 +842,10 @@ const Cart = () => {
                     <Icon className="h-5 w-5 shrink-0 text-orange-500" />
                     <div>
                       <p className="font-bold text-orange-800">
-                        {metodo.label}
+                        {method.label}
                       </p>
                       <p className="text-xs text-orange-400">
-                        {metodo.descricao}
+                        {method.description}
                       </p>
                     </div>
                   </button>
@@ -853,16 +853,16 @@ const Cart = () => {
               })}
             </div>
             <p className="text-xs text-orange-400">
-              {metodoPagamento === "pix" &&
+              {paymentMethod === "pix" &&
                 "Escaneie o QR Code abaixo para pagar com PIX."}
-              {metodoPagamento === "dinheiro" &&
+              {paymentMethod === "cash" &&
                 "Tenha o valor exato para facilitar o atendimento."}
-              {metodoPagamento === "cartao" &&
+              {paymentMethod === "card" &&
                 "Aceitamos as principais bandeiras de crédito."}
             </p>
           </div>
 
-          {items.length > 0 && !usuario && (
+          {items.length > 0 && !user && (
             <div className="mt-5 rounded-lg border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-700">
               <p className="font-bold">Cadastro necessário</p>
               <p className="mt-1">
@@ -885,32 +885,32 @@ const Cart = () => {
             </div>
           )}
 
-          {erroPagamento && (
+          {paymentError && (
             <p
               role="alert"
               className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
             >
-              {erroPagamento}
+              {paymentError}
             </p>
           )}
 
           <div className="mt-6">
             <Button
-              text={usuario ? "Finalizar Pedido" : "Cadastre-se para finalizar"}
+              text={user ? "Finalizar Pedido" : "Cadastre-se para finalizar"}
               disabled={items.length === 0}
-              onClick={finalizarPedido}
+              onClick={finalizeOrder}
               className="bg-orange-500 text-white hover:bg-orange-800 disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
         </div>
       </div>
 
-      {confirmacaoPixAberta && (
+      {pixConfirmationOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <button
             type="button"
             className="absolute inset-0"
-            onClick={() => setConfirmacaoPixAberta(false)}
+            onClick={() => setPixConfirmationOpen(false)}
             aria-label="Fechar confirmação de pagamento"
           />
           <div
@@ -935,12 +935,12 @@ const Cart = () => {
             <div className="mt-6 flex flex-col gap-2">
               <Button
                 text="Confirmar"
-                onClick={confirmarPagamentoPix}
+                onClick={confirmPixPayment}
                 className="bg-orange-500 text-white hover:bg-orange-800"
               />
               <button
                 type="button"
-                onClick={() => setConfirmacaoPixAberta(false)}
+                onClick={() => setPixConfirmationOpen(false)}
                 className="w-full rounded-md border border-orange-300 bg-white px-4 py-2 text-sm font-bold text-orange-600 transition-colors hover:bg-orange-50"
               >
                 Ainda não paguei

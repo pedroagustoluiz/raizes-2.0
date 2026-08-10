@@ -8,21 +8,21 @@ import {
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../components/Button";
-import { limparCarrinho } from "../data/carrinho";
+import { clearCart } from "../data/cart";
 import {
-  limparPedidoAtivo,
-  obterPedidoAtivo,
-  salvarPedidoAtivo,
-  type PedidoItem,
-  type PedidoStatus,
-} from "../data/pedidoAtivo";
+  clearActiveOrder,
+  getActiveOrder,
+  saveActiveOrder,
+  type OrderItem,
+  type OrderStatus,
+} from "../data/activeOrder";
 
-export type { PedidoItem, PedidoStatus };
+export type { OrderItem, OrderStatus };
 
 const formatPrice = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const etapasPedido = [
+const orderSteps = [
   "Pedido recebido",
   "Pedido entrou na cozinha",
   "Em preparação",
@@ -30,7 +30,7 @@ const etapasPedido = [
   "Pedido retirado",
 ];
 
-const INTERVALO_STATUS_MS = 7_000;
+const STATUS_INTERVAL_MS = 7_000;
 
 const linkButtonSecondaryClass =
   "block w-full cursor-pointer rounded-md border border-orange-300 bg-white px-4 py-2 text-center font-bold normal-case text-orange-800 transition-all duration-300 hover:bg-orange-50";
@@ -74,24 +74,24 @@ const DetailField = ({
 );
 
 const StatusBadge = ({ label }: { label: string }) => {
-  const retirado = label === "Pedido retirado";
-  const pronto = label === "Pronto para retirada";
+  const pickedUp = label === "Pedido retirado";
+  const ready = label === "Pronto para retirada";
 
   return (
     <span
       className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-sm font-bold ${
-        retirado
+        pickedUp
           ? "bg-orange-100 text-orange-800"
-          : pronto
+          : ready
             ? "bg-green-100 text-green-700"
             : "bg-blue-100 text-blue-700"
       }`}
     >
       <span
         className={`h-2 w-2 rounded-full ${
-          retirado
+          pickedUp
             ? "bg-orange-500"
-            : pronto
+            : ready
               ? "bg-green-500"
               : "bg-blue-500"
         }`}
@@ -101,43 +101,43 @@ const StatusBadge = ({ label }: { label: string }) => {
   );
 };
 
-const ProgressoPedido = ({ etapaAtual }: { etapaAtual: number }) => (
+const OrderProgress = ({ currentStep }: { currentStep: number }) => (
   <div className={cardClass}>
     <div className="hidden items-start justify-between md:flex">
-      {etapasPedido.map((etapa, index) => {
-        const numero = index + 1;
-        const ativa = numero === etapaAtual;
-        const concluida = numero < etapaAtual;
+      {orderSteps.map((step, index) => {
+        const stepNumber = index + 1;
+        const isActive = stepNumber === currentStep;
+        const isCompleted = stepNumber < currentStep;
 
         return (
           <div
-            key={etapa}
+            key={step}
             className="relative flex flex-1 flex-col items-center gap-2"
           >
-            {index < etapasPedido.length - 1 && (
+            {index < orderSteps.length - 1 && (
               <span
                 className={`absolute left-[calc(50%+1rem)] top-4 h-0.5 w-[calc(100%-2rem)] ${
-                  concluida ? "bg-orange-400" : "bg-orange-200"
+                  isCompleted ? "bg-orange-400" : "bg-orange-200"
                 }`}
               />
             )}
             <span
               className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
-                ativa
+                isActive
                   ? "bg-orange-500 text-white"
-                  : concluida
+                  : isCompleted
                     ? "bg-orange-300 text-orange-800"
                     : "bg-orange-100 text-orange-400"
               }`}
             >
-              {numero}
+              {stepNumber}
             </span>
             <span
               className={`max-w-24 text-center text-xs font-bold leading-tight ${
-                ativa ? "text-orange-600" : concluida ? "text-orange-500" : "text-orange-400"
+                isActive ? "text-orange-600" : isCompleted ? "text-orange-500" : "text-orange-400"
               }`}
             >
-              {etapa}
+              {step}
             </span>
           </div>
         );
@@ -145,35 +145,35 @@ const ProgressoPedido = ({ etapaAtual }: { etapaAtual: number }) => (
     </div>
 
     <ol className="flex flex-col gap-3 md:hidden">
-      {etapasPedido.map((etapa, index) => {
-        const numero = index + 1;
-        const ativa = numero === etapaAtual;
-        const concluida = numero < etapaAtual;
+      {orderSteps.map((step, index) => {
+        const stepNumber = index + 1;
+        const isActive = stepNumber === currentStep;
+        const isCompleted = stepNumber < currentStep;
 
         return (
           <li
-            key={etapa}
+            key={step}
             className={`flex items-center gap-3 rounded-lg px-3 py-2 ${
-              ativa ? "bg-orange-50" : ""
+              isActive ? "bg-orange-50" : ""
             }`}
           >
             <span
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                ativa
+                isActive
                   ? "bg-orange-500 text-white"
-                  : concluida
+                  : isCompleted
                     ? "bg-orange-300 text-orange-800"
                     : "bg-orange-100 text-orange-400"
               }`}
             >
-              {numero}
+              {stepNumber}
             </span>
             <span
               className={`text-sm font-bold ${
-                ativa ? "text-orange-600" : concluida ? "text-orange-500" : "text-orange-400"
+                isActive ? "text-orange-600" : isCompleted ? "text-orange-500" : "text-orange-400"
               }`}
             >
-              {etapa}
+              {step}
             </span>
           </li>
         );
@@ -182,12 +182,12 @@ const ProgressoPedido = ({ etapaAtual }: { etapaAtual: number }) => (
   </div>
 );
 
-type ConfirmacaoPedidoProps = {
-  pedido: PedidoStatus;
-  onAcompanhar: () => void;
+type OrderConfirmationProps = {
+  order: OrderStatus;
+  onTrackOrder: () => void;
 };
 
-const ConfirmacaoPedido = ({ pedido, onAcompanhar }: ConfirmacaoPedidoProps) => (
+const OrderConfirmation = ({ order, onTrackOrder }: OrderConfirmationProps) => (
   <div>
     <div className={`${pageBannerClass} items-center text-center`}>
       <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-500">
@@ -210,22 +210,22 @@ const ConfirmacaoPedido = ({ pedido, onAcompanhar }: ConfirmacaoPedidoProps) => 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <DetailField
               label="Número do pedido"
-              value={pedido.numeroPedido}
+              value={order.orderNumber}
               highlight
             />
-            <DetailField label="Forma de pagamento" value={pedido.formaPagamento} />
+            <DetailField label="Forma de pagamento" value={order.paymentMethod} />
             <DetailField
               label="Total pago"
-              value={formatPrice(pedido.totalPago)}
+              value={formatPrice(order.totalPaid)}
               highlight
             />
-            <DetailField label="Retirada em" value={pedido.unidadeRetirada} />
+            <DetailField label="Retirada em" value={order.pickupUnit} />
             <DetailField
               label="Previsão de preparo"
-              value={pedido.previsaoPreparo}
+              value={order.prepTimeEstimate}
               highlight
             />
-            <DetailField label="Transação" value={pedido.transacao} fullWidth />
+            <DetailField label="Transação" value={order.transaction} fullWidth />
           </div>
 
           <div className="mt-4 flex flex-col gap-2 border-t border-orange-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -238,7 +238,7 @@ const ConfirmacaoPedido = ({ pedido, onAcompanhar }: ConfirmacaoPedidoProps) => 
       <div className="flex flex-col gap-3">
         <Button
           text="Acompanhar pedido"
-          onClick={onAcompanhar}
+          onClick={onTrackOrder}
           className="normal-case bg-orange-500 text-white hover:bg-orange-800"
         />
 
@@ -250,46 +250,43 @@ const ConfirmacaoPedido = ({ pedido, onAcompanhar }: ConfirmacaoPedidoProps) => 
   </div>
 );
 
-type AcompanhamentoPedidoProps = {
-  pedido: PedidoStatus;
-  onVoltar: () => void;
+type OrderTrackingProps = {
+  order: OrderStatus;
+  onBack: () => void;
 };
 
-const AcompanhamentoPedido = ({
-  pedido,
-  onVoltar,
-}: AcompanhamentoPedidoProps) => {
+const OrderTracking = ({ order, onBack }: OrderTrackingProps) => {
   const navigate = useNavigate();
-  const [etapaAtual, setEtapaAtual] = useState(1);
-  const statusAtual = etapasPedido[etapaAtual - 1];
-  const pedidoRetirado = etapaAtual === etapasPedido.length;
+  const [currentStep, setCurrentStep] = useState(1);
+  const currentStatus = orderSteps[currentStep - 1];
+  const orderPickedUp = currentStep === orderSteps.length;
 
   useEffect(() => {
-    if (etapaAtual >= etapasPedido.length) return;
+    if (currentStep >= orderSteps.length) return;
 
     const timer = setInterval(() => {
-      setEtapaAtual((prev) => Math.min(prev + 1, etapasPedido.length));
-    }, INTERVALO_STATUS_MS);
+      setCurrentStep((prev) => Math.min(prev + 1, orderSteps.length));
+    }, STATUS_INTERVAL_MS);
 
     return () => clearInterval(timer);
-  }, [etapaAtual]);
+  }, [currentStep]);
 
   useEffect(() => {
-    if (!pedidoRetirado) return;
+    if (!orderPickedUp) return;
 
     const timer = setTimeout(() => {
-      limparPedidoAtivo();
-      limparCarrinho();
+      clearActiveOrder();
+      clearCart();
       navigate("/");
     }, 1500);
 
     return () => clearTimeout(timer);
-  }, [pedidoRetirado, navigate]);
+  }, [orderPickedUp, navigate]);
 
   return (
   <div>
     <div className={pageBannerClass}>
-      <button type="button" onClick={onVoltar} className={backLinkClass}>
+      <button type="button" onClick={onBack} className={backLinkClass}>
         <ArrowLeft className="h-4 w-4" />
         Meus Pedidos
       </button>
@@ -297,11 +294,11 @@ const AcompanhamentoPedido = ({
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-orange-800">
-            Pedido #{pedido.numeroPedido}
+            Pedido #{order.orderNumber}
           </h1>
-          <p className="mt-1 text-sm text-orange-500">{pedido.dataPedido}</p>
+          <p className="mt-1 text-sm text-orange-500">{order.orderDate}</p>
         </div>
-        <StatusBadge label={statusAtual} />
+        <StatusBadge label={currentStatus} />
       </div>
     </div>
 
@@ -311,7 +308,7 @@ const AcompanhamentoPedido = ({
           <ClipboardList className="h-6 w-6 text-orange-500" />
           <h2 className={sectionTitleClass}>Acompanhamento</h2>
         </div>
-        <ProgressoPedido etapaAtual={etapaAtual} />
+        <OrderProgress currentStep={currentStep} />
       </section>
 
       <section className="flex flex-col gap-4">
@@ -321,7 +318,7 @@ const AcompanhamentoPedido = ({
         </div>
 
         <div className={`${cardClass} flex flex-col gap-4`}>
-          {pedido.itens.map((item) => (
+          {order.items.map((item) => (
             <div
               key={`${item.title}-${item.unitPrice}`}
               className="flex items-center justify-between gap-4 rounded-lg bg-amber-50 p-4"
@@ -366,14 +363,14 @@ const AcompanhamentoPedido = ({
             <div className="flex justify-between">
               <span className="text-orange-600">Subtotal</span>
               <span className="font-medium text-orange-800">
-                {formatPrice(pedido.subtotal)}
+                {formatPrice(order.subtotal)}
               </span>
             </div>
-            {pedido.subtotal > pedido.totalPago && (
+            {order.subtotal > order.totalPaid && (
               <div className="flex justify-between text-green-700">
                 <span>Descontos</span>
                 <span className="font-medium">
-                  - {formatPrice(pedido.subtotal - pedido.totalPago)}
+                  - {formatPrice(order.subtotal - order.totalPaid)}
                 </span>
               </div>
             )}
@@ -382,7 +379,7 @@ const AcompanhamentoPedido = ({
                 Total pago
               </span>
               <span className="text-xl font-bold text-orange-500">
-                {formatPrice(pedido.totalPago)}
+                {formatPrice(order.totalPaid)}
               </span>
             </div>
           </div>
@@ -397,15 +394,15 @@ const AcompanhamentoPedido = ({
 
         <div className={cardClass}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <DetailField label="Transação" value={pedido.transacao} fullWidth />
+            <DetailField label="Transação" value={order.transaction} fullWidth />
             <DetailField
               label="Forma de pagamento"
-              value={pedido.formaPagamento}
+              value={order.paymentMethod}
             />
-            <DetailField label="Retirada em" value={pedido.unidadeRetirada} />
+            <DetailField label="Retirada em" value={order.pickupUnit} />
             <DetailField
               label="Previsão de preparo"
-              value={pedido.previsaoPreparo}
+              value={order.prepTimeEstimate}
               highlight
             />
           </div>
@@ -420,7 +417,7 @@ const AcompanhamentoPedido = ({
   );
 };
 
-const SemPedidoAtivo = () => (
+const NoActiveOrder = () => (
   <div>
     <div className={`${pageBannerClass} items-center text-center`}>
       <h1 className="text-3xl font-bold text-orange-800">Meus Pedidos</h1>
@@ -451,38 +448,38 @@ const SemPedidoAtivo = () => (
 const Status = () => {
   const location = useLocation();
   const locationState = location.state as
-    | (PedidoStatus & { acompanhar?: boolean })
-    | { acompanhar?: boolean }
+    | (OrderStatus & { isTracking?: boolean })
+    | { isTracking?: boolean }
     | null;
 
-  const pedidoSalvo = obterPedidoAtivo();
-  const pedidoFromState =
-    locationState && "numeroPedido" in locationState ? locationState : null;
-  const pedido = pedidoFromState ?? pedidoSalvo;
+  const savedOrder = getActiveOrder();
+  const orderFromState =
+    locationState && "orderNumber" in locationState ? locationState : null;
+  const order = orderFromState ?? savedOrder;
 
-  const [acompanhando, setAcompanhando] = useState(
-    locationState?.acompanhar === true,
+  const [isTracking, setIsTracking] = useState(
+    locationState?.isTracking === true,
   );
 
   useEffect(() => {
-    if (pedidoFromState) {
-      salvarPedidoAtivo(pedidoFromState);
+    if (orderFromState) {
+      saveActiveOrder(orderFromState);
     }
-  }, [pedidoFromState]);
+  }, [orderFromState]);
 
-  if (!pedido) {
-    return <SemPedidoAtivo />;
+  if (!order) {
+    return <NoActiveOrder />;
   }
 
-  return acompanhando ? (
-    <AcompanhamentoPedido
-      pedido={pedido}
-      onVoltar={() => setAcompanhando(false)}
+  return isTracking ? (
+    <OrderTracking
+      order={order}
+      onBack={() => setIsTracking(false)}
     />
   ) : (
-    <ConfirmacaoPedido
-      pedido={pedido}
-      onAcompanhar={() => setAcompanhando(true)}
+    <OrderConfirmation
+      order={order}
+      onTrackOrder={() => setIsTracking(true)}
     />
   );
 };

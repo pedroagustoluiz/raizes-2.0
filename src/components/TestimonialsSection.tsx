@@ -2,39 +2,41 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Star, X } from "lucide-react";
 import Button from "./Button";
 
-type Depoimento = {
-  nome: string;
-  texto: string;
-  nota: number;
+type Testimonial = {
+  name: string;
+  text: string;
+  rating: number;
 };
 
-type DepoimentosSectionProps = {
-  depoimentos: Depoimento[];
+type TestimonialsSectionProps = {
+  testimonials: Testimonial[];
 };
 
-const DepoimentoCard = ({ nome, texto, nota }: Depoimento) => (
+const TestimonialCard = ({ name, text, rating }: Testimonial) => (
   <div className="flex flex-col gap-3 rounded-xl bg-white p-5 shadow-2xl shadow-black">
     <div className="flex gap-1">
-      {Array.from({ length: nota }).map((_, index) => (
+      {Array.from({ length: rating }).map((_, index) => (
         <Star key={index} className="h-5 w-5 fill-orange-500 text-orange-500" />
       ))}
     </div>
-    <p className="text-sm text-orange-500">&ldquo;{texto}&rdquo;</p>
-    <p className="text-lg font-bold">{nome}</p>
+    <p className="text-sm text-orange-500">&ldquo;{text}&rdquo;</p>
+    <p className="text-lg font-bold">{name}</p>
   </div>
 );
 
-const DepoimentosSection = ({ depoimentos }: DepoimentosSectionProps) => {
+const TestimonialsSection = ({ testimonials }: TestimonialsSectionProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const depoimentoAtual = depoimentos[currentIndex];
+  const currentTestimonial = testimonials[currentIndex];
 
-  const avancar = () =>
-    setCurrentIndex((index) => (index + 1) % depoimentos.length);
+  const goNext = () =>
+    setCurrentIndex((index) => (index + 1) % testimonials.length);
 
-  const voltar = () =>
-    setCurrentIndex((index) => (index - 1 + depoimentos.length) % depoimentos.length);
+  const goPrevious = () =>
+    setCurrentIndex(
+      (index) => (index - 1 + testimonials.length) % testimonials.length,
+    );
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -53,13 +55,13 @@ const DepoimentosSection = ({ depoimentos }: DepoimentosSectionProps) => {
       <hr className="w-full border-orange-500" />
 
       <div className="hidden w-full grid-cols-3 gap-4 md:grid">
-        {depoimentos.map((depoimento) => (
-          <DepoimentoCard key={depoimento.nome} {...depoimento} />
+        {testimonials.map((testimonial) => (
+          <TestimonialCard key={testimonial.name} {...testimonial} />
         ))}
       </div>
 
       <div className="flex w-full flex-col gap-4 md:hidden">
-        <DepoimentoCard {...depoimentoAtual} />
+        <TestimonialCard {...currentTestimonial} />
         <Button
           text="Ver todos os depoimentos"
           className="bg-orange-500 text-white hover:bg-orange-800"
@@ -98,12 +100,12 @@ const DepoimentosSection = ({ depoimentos }: DepoimentosSectionProps) => {
               </button>
             </div>
 
-            <DepoimentoCard {...depoimentoAtual} />
+            <TestimonialCard {...currentTestimonial} />
 
             <div className="flex items-center justify-between">
               <button
                 type="button"
-                onClick={voltar}
+                onClick={goPrevious}
                 className="rounded-full p-2 text-orange-500 transition-colors hover:bg-orange-500/10"
                 aria-label="Depoimento anterior"
               >
@@ -111,7 +113,7 @@ const DepoimentosSection = ({ depoimentos }: DepoimentosSectionProps) => {
               </button>
 
               <div className="flex gap-2">
-                {depoimentos.map((_, index) => (
+                {testimonials.map((_, index) => (
                   <button
                     key={index}
                     type="button"
@@ -126,7 +128,7 @@ const DepoimentosSection = ({ depoimentos }: DepoimentosSectionProps) => {
 
               <button
                 type="button"
-                onClick={avancar}
+                onClick={goNext}
                 className="rounded-full p-2 text-orange-500 transition-colors hover:bg-orange-500/10"
                 aria-label="Próximo depoimento"
               >
@@ -140,4 +142,4 @@ const DepoimentosSection = ({ depoimentos }: DepoimentosSectionProps) => {
   );
 };
 
-export default DepoimentosSection;
+export default TestimonialsSection;

@@ -1,10 +1,10 @@
 import { Cake, CircleDollarSign, Info, Tag } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CASHBACK_POR_COMPRA, obterSaldoCoins, validadeSaldo } from "../data/fidelidade";
-import { obterUsuarioLogado } from "../data/usuario";
+import { CASHBACK_PER_ORDER, getCoinsBalance, balanceValidUntil } from "../data/loyalty";
+import { getLoggedInUser } from "../data/user";
 
-const CUPOM_ANIVERSARIO = "ANIVERSARIO15";
+const BIRTHDAY_COUPON = "ANIVERSARIO15";
 
 const formatPrice = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -14,23 +14,23 @@ const linkButtonPrimaryClass =
 
 const Loyalty = () => {
   const navigate = useNavigate();
-  const usuario = obterUsuarioLogado();
-  const saldo = obterSaldoCoins(usuario?.email ?? "");
+  const user = getLoggedInUser();
+  const balance = getCoinsBalance(user?.email ?? "");
 
   useEffect(() => {
-    if (!usuario) {
+    if (!user) {
       navigate("/login?redirect=/loyalty", { replace: true });
     }
-  }, [usuario, navigate]);
+  }, [user, navigate]);
 
-  if (!usuario) return null;
+  if (!user) return null;
 
   return (
     <div>
       <div className="m-5 flex flex-col items-center gap-2 rounded-xl border-2 border-orange-500 bg-amber-100 p-7">
         <h1 className="text-3xl font-bold text-orange-800">Fidelidade</h1>
         <p className="text-sm text-orange-600">
-          Olá, <span className="font-bold">{usuario.nome}</span>!
+          Olá, <span className="font-bold">{user.name}</span>!
         </p>
       </div>
 
@@ -45,17 +45,17 @@ const Loyalty = () => {
 
           <div className="rounded-xl bg-white p-6 shadow-2xl shadow-black">
             <p className="text-sm text-orange-600">
-              Ganhe {formatPrice(CASHBACK_POR_COMPRA)} de cashback a cada compra
+              Ganhe {formatPrice(CASHBACK_PER_ORDER)} de cashback a cada compra
               finalizada e utilize suas CoinsRaízes em pedidos futuros!
             </p>
             <p className="mt-4 text-sm text-orange-800">
               Seu saldo atual é:{" "}
-              <span className="font-bold">{formatPrice(saldo)}</span> de{" "}
+              <span className="font-bold">{formatPrice(balance)}</span> de{" "}
               <span className="font-bold">CoinsRaízes.</span>
             </p>
             <div className="mt-3 flex items-center gap-2 text-sm text-orange-500">
               <Info className="h-4 w-4 shrink-0" />
-              <span>Saldo válido até {validadeSaldo}.</span>
+              <span>Saldo válido até {balanceValidUntil}.</span>
             </div>
           </div>
         </section>
@@ -76,7 +76,7 @@ const Loyalty = () => {
             </p>
             <div className="mt-2 w-full max-w-xs">
               <Link
-                to={`/cart?cupom=${CUPOM_ANIVERSARIO}`}
+                to={`/cart?coupon=${BIRTHDAY_COUPON}`}
                 className={linkButtonPrimaryClass}
               >
                 Aplicar Cupom

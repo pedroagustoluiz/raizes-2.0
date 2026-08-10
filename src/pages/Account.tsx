@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../components/Button";
 import {
-  atualizarUsuario,
-  excluirUsuario,
-  obterUsuarioLogado,
-  sair,
-  type Usuario,
-} from "../data/usuario";
+  updateUser,
+  deleteUser,
+  getLoggedInUser,
+  logout,
+  type User,
+} from "../data/user";
 
 const inputClass =
   "w-full rounded-lg border border-orange-200 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition-colors focus:border-orange-500 focus:ring-1 focus:ring-orange-500";
@@ -16,14 +16,14 @@ const labelClass = "mb-1.5 block text-sm font-semibold text-orange-800";
 
 const Account = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<Usuario | null>(() => obterUsuarioLogado());
-  const [editando, setEditando] = useState(false);
-  const [nome, setNome] = useState("");
+  const [user, setUser] = useState<User | null>(() => getLoggedInUser());
+  const [isEditing, setIsEditing] = useState(false);
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [dataNascimento, setDataNascimento] = useState("");
-  const [novaSenha, setNovaSenha] = useState("");
-  const [erro, setErro] = useState("");
-  const [sucesso, setSucesso] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   useEffect(() => {
     if (!user) {
@@ -31,76 +31,76 @@ const Account = () => {
     }
   }, [user, navigate]);
 
-  const iniciarEdicao = () => {
+  const startEditing = () => {
     if (!user) return;
-    setNome(user.nome);
+    setName(user.name);
     setEmail(user.email);
-    setDataNascimento(user.dataNascimento);
-    setNovaSenha("");
-    setErro("");
-    setSucesso("");
-    setEditando(true);
+    setBirthDate(user.birthDate);
+    setNewPassword("");
+    setError("");
+    setSuccess("");
+    setIsEditing(true);
   };
 
-  const cancelarEdicao = () => {
-    setEditando(false);
-    setErro("");
-    setSucesso("");
+  const cancelEditing = () => {
+    setIsEditing(false);
+    setError("");
+    setSuccess("");
   };
 
-  const handleSalvar = (event: React.FormEvent) => {
+  const handleSave = (event: React.FormEvent) => {
     event.preventDefault();
     if (!user) return;
 
-    setErro("");
-    setSucesso("");
+    setError("");
+    setSuccess("");
 
-    const resultado = atualizarUsuario({
-      emailAtual: user.email,
-      nome,
+    const result = updateUser({
+      currentEmail: user.email,
+      name,
       email,
-      dataNascimento,
-      ...(novaSenha ? { senha: novaSenha } : {}),
+      birthDate,
+      ...(newPassword ? { password: newPassword } : {}),
     });
 
-    if (!resultado.ok) {
-      setErro(resultado.erro);
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 
-    setUser(resultado.usuario);
-    setEditando(false);
-    setSucesso("Perfil atualizado com sucesso!");
+    setUser(result.user);
+    setIsEditing(false);
+    setSuccess("Perfil atualizado com sucesso!");
   };
 
-  const handleSair = () => {
-    sair();
+  const handleLogout = () => {
+    logout();
     navigate("/login");
   };
 
-  const handleExclusaoDados = () => {
+  const handleDataDeletion = () => {
     if (!user) return;
 
-    const confirmou = window.confirm(
+    const confirmed = window.confirm(
       "Tem certeza que deseja solicitar a exclusão dos seus dados? Esta ação não pode ser desfeita.",
     );
 
-    if (!confirmou) return;
+    if (!confirmed) return;
 
-    excluirUsuario(user.email);
+    deleteUser(user.email);
     navigate("/", { replace: true });
   };
 
   if (!user) return null;
 
-  const initial = user.nome.charAt(0).toUpperCase();
+  const initial = user.name.charAt(0).toUpperCase();
 
   const dataFields = [
-    { label: "Nome completo", value: user.nome },
+    { label: "Nome completo", value: user.name },
     { label: "E-mail", value: user.email },
     {
       label: "Data de nascimento",
-      value: new Date(user.dataNascimento + "T00:00:00").toLocaleDateString(
+      value: new Date(user.birthDate + "T00:00:00").toLocaleDateString(
         "pt-BR",
         { day: "2-digit", month: "long", year: "numeric" },
       ),
@@ -124,7 +124,7 @@ const Account = () => {
             {initial}
           </div>
           <div className="flex flex-col gap-1">
-            <h2 className="text-2xl font-bold">{user.nome}</h2>
+            <h2 className="text-2xl font-bold">{user.name}</h2>
             <p className="text-orange-100">{user.email}</p>
             <p className="text-sm text-orange-200">
               Membro desde {user.memberSince}
@@ -132,19 +132,19 @@ const Account = () => {
           </div>
         </div>
 
-        {sucesso && !editando && (
+        {success && !isEditing && (
           <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
-            {sucesso}
+            {success}
           </p>
         )}
 
         <section className="flex flex-col gap-4 rounded-xl bg-white p-6 shadow-2xl shadow-black">
           <h2 className="text-xl font-bold text-orange-800">
-            {editando ? "Editar Perfil" : "Meus Dados"}
+            {isEditing ? "Editar Perfil" : "Meus Dados"}
           </h2>
 
-          {editando ? (
-            <form className="flex flex-col gap-4" onSubmit={handleSalvar}>
+          {isEditing ? (
+            <form className="flex flex-col gap-4" onSubmit={handleSave}>
               <div>
                 <label htmlFor="edit-nome" className={labelClass}>
                   Nome completo
@@ -154,8 +154,8 @@ const Account = () => {
                   type="text"
                   autoComplete="name"
                   className={inputClass}
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   required
                 />
               </div>
@@ -184,8 +184,8 @@ const Account = () => {
                   type="date"
                   autoComplete="bday"
                   className={inputClass}
-                  value={dataNascimento}
-                  onChange={(e) => setDataNascimento(e.target.value)}
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
                   required
                 />
               </div>
@@ -203,18 +203,18 @@ const Account = () => {
                   autoComplete="new-password"
                   placeholder="Deixe em branco para manter a atual"
                   className={inputClass}
-                  value={novaSenha}
-                  onChange={(e) => setNovaSenha(e.target.value)}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
                   minLength={4}
                 />
               </div>
 
-              {erro && (
+              {error && (
                 <p
                   role="alert"
                   className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
                 >
-                  {erro}
+                  {error}
                 </p>
               )}
 
@@ -227,7 +227,7 @@ const Account = () => {
                 <Button
                   text="Cancelar"
                   type="button"
-                  onClick={cancelarEdicao}
+                  onClick={cancelEditing}
                   className="normal-case border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                 />
               </div>
@@ -247,23 +247,23 @@ const Account = () => {
           )}
         </section>
 
-        {!editando && (
+        {!isEditing && (
           <div className="flex flex-col gap-3">
             <Button
               text="Editar Perfil"
-              onClick={iniciarEdicao}
+              onClick={startEditing}
               className="normal-case bg-orange-800 text-white hover:bg-orange-500"
             />
 
             <Button
               text="Sair da Conta"
-              onClick={handleSair}
+              onClick={handleLogout}
               className="normal-case border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
             />
 
             <button
               type="button"
-              onClick={handleExclusaoDados}
+              onClick={handleDataDeletion}
               className="w-full cursor-pointer rounded-md border border-red-400 bg-white px-4 py-2 font-bold text-red-600 transition-all duration-300 hover:bg-red-50"
             >
               Solicitar Exclusão de Dados (LGPD)
